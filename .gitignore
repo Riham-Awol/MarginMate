@@ -38,3 +38,7 @@ mobile/android/app/release/
 mobile/ios/Pods/
 mobile/ios/.symlinks/
 *.g.dart.bak
+
+# Local uploaded files (development)
+backend/storage/
+backend/.test-storage/

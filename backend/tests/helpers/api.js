@@ -58,3 +58,13 @@ export async function verifyEmailOf(session) {
   const res = await api().post('/api/v1/auth/verify-email').set(auth(session)).send({ code: codeFrom(lastEmailTo(session.email, 'verifyEmail')) });
   if (res.status !== 204) throw new Error(`verify failed: ${res.status} ${JSON.stringify(res.body)}`);
 }
+
+/** Adds an ACTIVE member with a role directly (invitations are tested in members.test.js). */
+export async function addMember(businessId, role) {
+  const user = await registerUser();
+  await prisma.businessMember.create({ data: { id: randomUUID(), businessId, userId: user.user.id, role, status: 'ACTIVE', joinedAt: new Date() } });
+  return user;
+}
+
+/** POST with a fresh Idempotency-Key. */
+export const postIdem = (session, path, body, key = randomUUID()) => api().post(path).set(auth(session)).set('Idempotency-Key', key).send(body);

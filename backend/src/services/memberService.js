@@ -33,7 +33,7 @@ export async function inviteMember(ctx, inviter, { email, role, permissions }, m
     throw new AppError(403, 'FEATURE_NOT_IN_PLAN', 'Staff accounts are part of the Business plan.', { feature: 'staff', requiredPlan: 'BUSINESS' });
   }
   // Lock the business row so two concurrent invites cannot both take the last seat.
-  await tx.$queryRaw`SELECT id FROM businesses WHERE id = ${ctx.businessId}::uuid FOR UPDATE`;
+  await tx.$queryRaw`SELECT id FROM businesses WHERE id = ${ctx.businessId}::uuid FOR NO KEY UPDATE`;
   const seats = await tx.businessMember.count({
     where: { businessId: ctx.businessId, role: { not: 'OWNER' }, status: { in: ['ACTIVE', 'INVITED'] } },
   });

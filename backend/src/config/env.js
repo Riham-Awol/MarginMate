@@ -48,6 +48,10 @@ const schema = z
     MAX_OWNED_BUSINESSES: int(1),
     MIN_SUPPORTED_APP_VERSION: z.string().regex(/^\d+\.\d+\.\d+$/).default('0.1.0'),
     PAYMENTS_SANDBOX_ENABLED: bool(false),
+
+    STORAGE_DRIVER: z.enum(['local']).default('local'),
+    STORAGE_LOCAL_DIR: z.string().default('./storage'),
+    UPLOAD_MAX_BYTES: int(5 * 1024 * 1024),
   })
   .superRefine((env, ctx) => {
     if (env.EMAIL_TRANSPORT === 'smtp' && !env.SMTP_HOST) {
@@ -56,6 +60,9 @@ const schema = z
     if (env.NODE_ENV === 'production') {
       if (env.PAYMENTS_SANDBOX_ENABLED) {
         ctx.addIssue({ code: 'custom', path: ['PAYMENTS_SANDBOX_ENABLED'], message: 'Sandbox payments must never be enabled in production' });
+      }
+      if (env.STORAGE_DRIVER === 'local' && !process.env.STORAGE_LOCAL_DIR) {
+        ctx.addIssue({ code: 'custom', path: ['STORAGE_LOCAL_DIR'], message: 'Set STORAGE_LOCAL_DIR to a persistent disk path in production' });
       }
       if (env.EMAIL_TRANSPORT === 'memory') {
         ctx.addIssue({ code: 'custom', path: ['EMAIL_TRANSPORT'], message: 'memory email transport is for tests only' });

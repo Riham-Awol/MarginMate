@@ -12,7 +12,7 @@ export default defineConfig({
     env: {
       NODE_ENV: 'test',
       EMAIL_TRANSPORT: 'memory',
-      LOG_LEVEL: 'silent',
+      LOG_LEVEL: process.env.TEST_LOG_LEVEL ?? 'silent',
       // Fast (still Argon2id) hashing in tests only.
       ARGON2_MEMORY_KIB: '1024',
       ARGON2_TIME_COST: '1',
@@ -20,6 +20,7 @@ export default defineConfig({
       RATE_LIMIT_LOGIN_PER_HOUR_IP: '100000',
       RATE_LIMIT_API_PER_MINUTE: '100000',
       TRUST_PROXY: '1',
+      STORAGE_LOCAL_DIR: './.test-storage',
     },
   },
 });

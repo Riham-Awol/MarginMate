@@ -39,7 +39,7 @@ export async function createBusiness(user, input, meta) {
 
   const business = await withTransaction(async (tx) => {
     // Serialize concurrent creations by the same user so the ownership limit cannot be raced.
-    await tx.$queryRaw`SELECT id FROM users WHERE id = ${user.id}::uuid FOR UPDATE`;
+    await tx.$queryRaw`SELECT id FROM users WHERE id = ${user.id}::uuid FOR NO KEY UPDATE`;
     const owned = await tx.business.count({ where: { ownerUserId: user.id, deletedAt: null } });
     if (owned >= env.MAX_OWNED_BUSINESSES) {
       throw planLimit(`${env.MAX_OWNED_BUSINESSES} business${env.MAX_OWNED_BUSINESSES === 1 ? '' : 'es'} per account`, {

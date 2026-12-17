@@ -11,6 +11,13 @@ function normalize(err) {
     if (err.code === 'P2002') return new AppError(409, 'DUPLICATE', 'A record with these details already exists.');
     if (err.code === 'P2025') return new AppError(404, 'NOT_FOUND', 'Resource not found.');
     if (err.code === 'P2003') return new AppError(422, 'BUSINESS_RULE_VIOLATION', 'A referenced record does not exist.');
+    // Deadlock / serialization failure: nothing was saved; the same request can safely be retried.
+    const pg = err.meta?.driverAdapterError?.cause?.originalCode;
+    if (pg === '40P01' || pg === '40001') {
+      const e = new AppError(503, 'TRY_AGAIN', 'The server was busy with a conflicting change. Please try again.');
+      e.headers = { 'Retry-After': '1' };
+      return e;
+    }
   }
   return null;
 }
