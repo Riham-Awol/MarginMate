@@ -1,0 +1,113 @@
+### MarginMate API collection (VS Code "REST Client" extension: humao.rest-client)
+### Start the API first:  npm run dev   — then click "Send Request" above each block, top to bottom.
+
+@base = http://localhost:4000/api/v1
+@deviceId = vscode-rest-client-0001
+
+### Health
+GET {{base}}/health
+
+### Readiness (database)
+GET {{base}}/health/ready
+
+### Plan catalogue (Ethiopia)
+GET {{base}}/subscription-plans?region=ET
+
+### Register (change the email each time)
+# @name register
+POST {{base}}/auth/register
+Content-Type: application/json
+
+{
+  "fullName": "Hana Tesfaye",
+  "email": "hana+1@example.com",
+  "password": "a-strong-password-1",
+  "preferredLocale": "en",
+  "deviceId": "{{deviceId}}"
+}
+
+### Login
+# @name login
+POST {{base}}/auth/login
+Content-Type: application/json
+
+{ "email": "hana+1@example.com", "password": "a-strong-password-1", "deviceId": "{{deviceId}}" }
+
+@token = {{login.response.body.data.accessToken}}
+@refresh = {{login.response.body.data.refreshToken}}
+
+### Who am I
+GET {{base}}/me
+Authorization: Bearer {{token}}
+
+### Refresh (rotates the refresh token — the old one stops working)
+POST {{base}}/auth/refresh
+Content-Type: application/json
+
+{ "refreshToken": "{{refresh}}", "deviceId": "{{deviceId}}" }
+
+### Create business (onboarding)
+# @name business
+POST {{base}}/businesses
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "name": "Hana Boutique", "businessType": "CLOTHING", "countryCode": "ET" }
+
+@businessId = {{business.response.body.data.id}}
+
+### Get business (role + permissions)
+GET {{base}}/businesses/{{businessId}}
+Authorization: Bearer {{token}}
+
+### Update business settings (send the current version)
+PATCH {{base}}/businesses/{{businessId}}
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "version": 1, "settings": { "receiptFooter": "Thank you for shopping with us!" } }
+
+### Entitlements & usage
+GET {{base}}/businesses/{{businessId}}/entitlements
+Authorization: Bearer {{token}}
+
+### Payment methods
+GET {{base}}/businesses/{{businessId}}/payment-methods
+Authorization: Bearer {{token}}
+
+### Add a payment method (idempotent: re-sending with the same key does not duplicate)
+POST {{base}}/businesses/{{businessId}}/payment-methods
+Authorization: Bearer {{token}}
+Idempotency-Key: 0193c2a8-5b0e-7c1d-9a2f-3e4d5c6b7a81
+Content-Type: application/json
+
+{ "name": "Awash bank transfer", "type": "BANK_TRANSFER" }
+
+### Members
+GET {{base}}/businesses/{{businessId}}/members
+Authorization: Bearer {{token}}
+
+### Invite staff (Business plan only → expect 403 FEATURE_NOT_IN_PLAN on Free)
+POST {{base}}/businesses/{{businessId}}/members
+Authorization: Bearer {{token}}
+Idempotency-Key: 0193c2a8-5b0e-7c1d-9a2f-3e4d5c6b7a82
+Content-Type: application/json
+
+{ "email": "staff@example.com", "role": "STAFF" }
+
+### Audit log
+GET {{base}}/businesses/{{businessId}}/audit-logs?limit=20
+Authorization: Bearer {{token}}
+
+### Forgot password (always 202; the email prints in the API terminal in development)
+POST {{base}}/auth/forgot-password
+Content-Type: application/json
+
+{ "email": "hana+1@example.com" }
+
+### Logout this device
+POST {{base}}/auth/logout
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "refreshToken": "{{refresh}}" }

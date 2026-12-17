@@ -1,0 +1,45 @@
+name: backend-ci
+
+on:
+  push:
+    paths: ['backend/**', '.github/workflows/backend-ci.yml']
+  pull_request:
+    paths: ['backend/**', '.github/workflows/backend-ci.yml']
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: marginmate
+          POSTGRES_PASSWORD: ci-only-password
+          POSTGRES_DB: marginmate_test
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U marginmate"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      # CI-only values: not secrets, never used outside this throwaway database.
+      DATABASE_URL: postgresql://marginmate:ci-only-password@localhost:5432/marginmate_ci_unused
+      DATABASE_URL_TEST: postgresql://marginmate:ci-only-password@localhost:5432/marginmate_test
+      JWT_ACCESS_SECRET: ci-only-jwt-secret-0123456789abcdef0123456789
+      REFRESH_TOKEN_PEPPER: ci-only-refresh-pepper-0123456789abcdef012345
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
+      - run: npm ci
+      - run: npm run lint
+      - run: npm test
+      - run: npm audit --omit=dev --audit-level=high

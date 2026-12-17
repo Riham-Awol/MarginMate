@@ -14,11 +14,11 @@ All business data lives under `/businesses/:businessId/...`. The `businessScope`
 | `Idempotency-Key: <uuid>` | **Required** on every POST/PATCH/DELETE that creates or changes financial or inventory data (sales, orders, payments, returns, stock, expenses). Optional elsewhere. |
 | `If-Match: <version>` | Optional optimistic concurrency on PATCH of editable entities (alternatively `version` in the body). |
 | `X-Device-Id` | Device UUID (used for sessions, order numbering, sync) |
-| `Accept-Language` | `en`, `am` — localizes error messages |
+| `Accept-Language` | Reserved. Error `message`s are English fallbacks; the app shows localized text by `code` (works offline, no server round-trip). |
 | `X-Request-Id` | Optional; echoed back, generated if absent |
 
 ### 1.3 Responses
-Success: `{ "data": ..., "meta": { "requestId", "nextCursor"?, "total"? } }`
+Success: `{ "data": ..., "meta": { "requestId", "nextCursor"? } }`. An idempotent replay returns the original stored body (including the original `requestId`) with header `Idempotent-Replayed: true`.
 Error: `{ "error": { "code", "message", "details"?, "requestId" } }`
 
 | HTTP | Codes (examples) |
@@ -53,6 +53,9 @@ Permissions (examples): `products.read`, `products.write`, `inventory.adjust`, `
 Default role sets: **Owner** = all; **Manager** = all except `staff.manage`, `billing.manage`, `business.manage`(delete); **Staff** = `products.read`, `orders.write`, `customers.write`, `payments.write`. Fields such as `avgUnitCost`, `cogs`, profit figures are stripped when the caller lacks `costs.read`.
 
 ## 2. Endpoint catalogue
+
+**Implementation status (Phase 2):** implemented and tested — §2.1 System, §2.2 Auth & profile (except `/me/export`, v1.1), §2.3 Businesses & staff (incl. payment methods and audit log), and from §2.12 the plan catalogue and `GET /businesses/:bid/entitlements`. Everything else is designed here and built in its phase. The live, authoritative contract is Swagger at `/api/docs`, generated from the same Zod validators that check requests.
+
 
 Legend — Ent.: entitlement required beyond Free; Idem.: Idempotency-Key required.
 

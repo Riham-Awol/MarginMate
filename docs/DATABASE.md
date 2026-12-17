@@ -16,7 +16,9 @@ PostgreSQL 15+, managed with Prisma migrations. This document is the design; `ba
 | Quantities | `integer` (MVP). |
 | Enums | PostgreSQL enums via Prisma for closed sets; configurable sets (payment methods, categories) are tables. |
 | Origin | Rows created via sync store `op_id uuid` (unique per business) for traceability. |
-| Partial uniques | Uniques that must ignore soft-deleted rows are created as partial unique indexes in raw SQL migrations (`WHERE deleted_at IS NULL`). |
+| Partial uniques | Uniques that must ignore soft-deleted rows are created as partial unique indexes in raw SQL migrations (`WHERE deleted_at IS NULL`).
+
+**Implementation status:** the complete schema below (all 40 tables) was created in Phase 2 so later phases add behaviour, not tables. Constraints live in `backend/prisma/migrations/*_constraints/migration.sql`. |
 
 ## 2. ER diagram
 
@@ -88,11 +90,11 @@ Columns listed are the important ones; all tables also have `id`, `created_at`, 
 
 **refresh_tokens** — `user_id`, `device_id`, `token_hash UNIQUE`, `family_id`, `expires_at`, `revoked_at`, `revoked_reason`, `replaced_by_id`, `ip`, `user_agent`. Index `(user_id, revoked_at)`.
 
-**devices** — `user_id`, `device_id`, `platform`, `app_version`, `fcm_token`, `order_number_prefix` (e.g. `A7`), `last_seen_at`. Unique `(user_id, device_id)`.
+**devices** — `user_id`, `device_id`, `platform`, `app_version`, `fcm_token`, `order_number_prefix` (4 characters, globally unique, e.g. `K7QD`), `last_seen_at`. Unique `(user_id, device_id)`.
 
 **businesses** — `owner_user_id`, `name`, `business_type`, `country_code char(2)`, `base_currency char(3)`, `timezone` (default `Africa/Addis_Ababa`), `default_locale`, `logo_file_id`, `phone`, `email`, `address`, `settings jsonb` (allow_backorder, week_start, receipt_footer, currency_symbol_style), `deleted_at`.
 
-**business_members** — `business_id`, `user_id NULL` (null while invite pending), `invited_email`, `role` (`OWNER`,`MANAGER`,`STAFF`), `permissions jsonb` (overrides), `status` (`INVITED`,`ACTIVE`,`REMOVED`), `invited_by`, `joined_at`, `removed_at`. Unique `(business_id, user_id)`; partial unique `(business_id, lower(invited_email)) WHERE status='INVITED'`. Exactly one `OWNER` per business (partial unique index).
+**business_members** — `business_id`, `user_id NULL` (null while invite pending), `invited_email`, `invite_token_hash`, `invite_expires_at`, `role` (`OWNER`,`MANAGER`,`STAFF`), `permissions jsonb` (overrides), `status` (`INVITED`,`ACTIVE`,`REMOVED`), `invited_by`, `joined_at`, `removed_at`. Unique `(business_id, user_id)`; partial unique `(business_id, lower(invited_email)) WHERE status='INVITED'`. Exactly one `OWNER` per business (partial unique index).
 
 ### 3.2 Subscriptions
 
@@ -189,7 +191,7 @@ Columns listed are the important ones; all tables also have `id`, `created_at`, 
 |---|---|
 | Double deduction | Unique `(reference_type, reference_id, type)` on SALE movements + reservation state machine + `sync_operations` idempotency. |
 | Lost updates | `version` checks; row locks on `stock_levels`. |
-| Ledger tampering | App DB role has no UPDATE/DELETE on ledger tables (set in a migration with `REVOKE`). |
+| Ledger tampering | `BEFORE UPDATE OR DELETE` triggers refuse changes to `stock_movements`, `audit_logs`, `order_status_history`, `subscription_events`; on `payments` only the void fields may change, once. DELETE is allowed only inside an explicit account-purge transaction (`SET LOCAL marginmate.allow_ledger_purge = 'on'`). Triggers work regardless of which DB role connects (managed hosts often give a single role). |
 | Orphan cross-business references | Services verify referenced IDs belong to the same `business_id` (composite lookups); tests attempt cross-business references. |
 | Negative money | `CHECK (amount > 0)` on payments/expenses; direction encoded separately. |
 | Duplicate webhooks | Unique `(provider, provider_event_id)`. |
@@ -197,5 +199,6 @@ Columns listed are the important ones; all tables also have `id`, `created_at`, 
 ## 6. Migrations and seeds
 
 - `prisma migrate dev` in development, `prisma migrate deploy` in production (Render pre-deploy command).
-- Raw SQL migration step for: `citext`, `pg_trgm`, partial unique indexes, `REVOKE` on ledgers, check constraints Prisma cannot express.
+- Raw SQL in migrations for: `citext`/`pg_trgm` extensions (top of `init`), partial unique indexes, CHECK constraints and append-only triggers (`*_constraints`). Prisma ignores partial indexes when diffing, so they survive future `migrate dev` runs; trigram indexes are declared in the schema.
+- Prisma 7: the connection URL lives in `backend/prisma.config.js` (not in `schema.prisma`), and the runtime client uses the `@prisma/adapter-pg` driver adapter.
 - `seed.js` — idempotent upserts of plans, prices, system expense categories. Demo data only when `SEED_DEMO=true` and `NODE_ENV !== 'production'`.

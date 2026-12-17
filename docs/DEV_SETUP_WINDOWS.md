@@ -178,7 +178,7 @@ node -v
 npm -v
 flutter doctor
 ```
-- [ ] `node -v` prints an LTS version (v22 or newer).
+- [ ] `node -v` prints an LTS version, v22.12 or newer.
 - [ ] `psql ... -c "SELECT version();"` connects as `marginmate`.
 - [ ] `flutter doctor` shows ✓ for Flutter, Android toolchain, Android Studio.
 - [ ] An emulator starts from Android Studio's Device Manager, or a phone appears in `flutter devices`.

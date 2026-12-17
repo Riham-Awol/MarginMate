@@ -1,0 +1,18 @@
+# Optional: PostgreSQL in Docker instead of a native install (docs/DEV_SETUP_WINDOWS.md §3, option B).
+#   docker compose up -d
+# Then use: postgresql://marginmate:marginmate-local@localhost:5432/marginmate_dev
+services:
+  postgres:
+    image: postgres:16
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: marginmate
+      POSTGRES_PASSWORD: marginmate-local
+      POSTGRES_DB: marginmate_dev
+    ports:
+      - "5432:5432"
+    volumes:
+      - marginmate-pg:/var/lib/postgresql/data
+      - ./scripts/docker-init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+volumes:
+  marginmate-pg:

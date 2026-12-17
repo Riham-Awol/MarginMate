@@ -6,7 +6,9 @@ MarginMate is an offline-first mobile business manager for online sellers, resel
 
 ## Status
 
-**Phase 1 — product foundation & architecture (documentation).** No application code yet. See [docs/PROGRESS.md](docs/PROGRESS.md).
+**Phase 2 complete — backend & database.** The API (auth, businesses, staff, permissions, idempotency) runs with 89 passing tests. Next: Phase 3, the Flutter app. See [docs/PROGRESS.md](docs/PROGRESS.md).
+
+- Backend setup & commands: [backend/README.md](backend/README.md)
 
 ## Repository layout
 
@@ -32,6 +34,7 @@ marginmate/
 | [Roadmap](docs/ROADMAP.md) | Phase plan for a solo developer |
 | [Risks](docs/RISKS.md) | Risk register and mitigations |
 | [Windows setup](docs/DEV_SETUP_WINDOWS.md) | Development environment on Windows 11 |
+| [Test plan](docs/TEST_PLAN.md) | Test strategy, cases and execution results |
 | [Progress](docs/PROGRESS.md) | Completed work, open decisions |
 
 ## Security

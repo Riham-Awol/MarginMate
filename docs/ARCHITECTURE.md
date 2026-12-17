@@ -58,15 +58,15 @@ The requested stack is kept. The points below are clarifications or small change
 | Barcode | `mobile_scanner` | CameraX/ML Kit-based; runs offline. |
 | Money (Dart) | **Integer minor units (`int`)** in a `Money` value type; `decimal` package only for display/parsing | Avoids floating point; ints are fast and SQLite-friendly. ETB has 2 decimal places (santim). |
 | Localization | `flutter_localizations` + `intl` + ARB (`gen-l10n`) | English and Amharic first; adding a language = adding an ARB file. |
-| Backend runtime | Node.js current LTS, Express 5, **JavaScript (CommonJS → ESM optional)** | As requested; JSDoc types + `// @ts-check` for editor safety without a TS build. |
-| ORM | Prisma (PostgreSQL) | Migrations, typed client. `Decimal` columns returned as `Prisma.Decimal` (decimal.js). |
-| Validation | Zod | Also used to generate OpenAPI (`@asteasolutions/zod-to-openapi`) so docs never drift from validators. |
+| Backend runtime | Node.js LTS (≥ 22.12), Express 5, **JavaScript ES modules** | As requested; JSDoc types for editor help without a TS build. Express 5 forwards async errors to the error handler automatically. |
+| ORM | Prisma 7 (PostgreSQL) with `@prisma/adapter-pg` | Migrations, typed client. Prisma 7 moves the DB URL to `prisma.config.js` and runs queries through a driver adapter. `Decimal` columns are `Prisma.Decimal` (decimal.js). |
+| Validation | Zod 4 | Each route is declared once (`src/routes/define.js`): the same definition mounts the middleware chain and registers OpenAPI (`@asteasolutions/zod-to-openapi`), so docs cannot drift from validation. |
 | Money (Node) | `decimal.js` (via `Prisma.Decimal`); API transmits money as **strings** (`"1250.00"`) | JSON numbers are floats; strings are exact. |
 | Auth | Argon2id (`argon2`) for passwords; JWT (HS256) access tokens, 15 min; opaque random refresh tokens stored **hashed** in DB, rotated on use with reuse detection | Opaque refresh tokens can be revoked server-side; JWT refresh tokens cannot without a denylist. |
 | API docs | Swagger UI at `/api/docs` (disabled or protected in production) | |
 | Logging | `pino` + `pino-http`, request IDs, PII redaction | Structured logs for Render. |
 | Error monitoring | Sentry free tier (backend + Flutter) — optional | Add only when DSN provided; no-op otherwise. |
-| Testing | Backend: Vitest or Jest + Supertest against a real test Postgres. Mobile: `flutter_test`, `mocktail`, Drift in-memory DB, `integration_test`. | Real DB in tests — financial and locking behaviour cannot be trusted to mocks. |
+| Testing | Backend: **Vitest** + Supertest against a real test Postgres (Vitest chosen over Jest: native ES-module support). Mobile: `flutter_test`, `mocktail`, Drift in-memory DB, `integration_test`. | Real DB in tests — financial and locking behaviour cannot be trusted to mocks. |
 | Email | Adapter: `console` (dev), SMTP or transactional API (prod: e.g. Brevo/Resend free tiers — choose and verify at Phase 2) | Needed for verification and password reset. |
 | Hosting | Render web service (backend) | **Caution:** Render's free web services sleep when idle (slow first request) and free Postgres instances have historically expired after a fixed period. Verify current terms in Phase 10; plan for the cheapest paid instance or a separate managed Postgres (Supabase/Neon) for production. |
 | Database | Managed PostgreSQL 15+ | |
