@@ -36,9 +36,10 @@ export const loginBody = z
 
 export const refreshBody = z.object({ refreshToken: z.string().min(20).max(200), deviceId }).strict().openapi('RefreshRequest');
 export const logoutBody = z.object({ refreshToken: z.string().min(20).max(200) }).strict();
-export const tokenBody = z.object({ token: z.string().min(20).max(200) }).strict();
+export const code = z.string().trim().regex(/^\d{6}$/, 'Enter the 6-digit code').openapi({ example: '482913' });
+export const verifyEmailBody = z.object({ code }).strict();
 export const forgotPasswordBody = z.object({ email }).strict();
-export const resetPasswordBody = z.object({ token: z.string().min(20).max(200), newPassword: password }).strict();
+export const resetPasswordBody = z.object({ email, code, newPassword: password }).strict().openapi('ResetPasswordRequest');
 export const changePasswordBody = z.object({ currentPassword: z.string().min(1).max(128), newPassword: password, deviceId }).strict();
 export const deleteAccountBody = z.object({ password: z.string().min(1).max(128) }).strict();
 
@@ -85,6 +86,10 @@ export const AuthResultSchema = SessionSchema.extend({
   user: UserSchema,
   businesses: z.array(z.object({ id: z.string().uuid(), name: z.string(), baseCurrency: z.string(), role: z.string() })),
 }).openapi('AuthResult');
+
+export const InvitationSchema = z
+  .object({ id: z.string().uuid(), businessId: z.string().uuid(), businessName: z.string(), role: z.string(), invitedByName: z.string().nullable(), expiresAt: z.string() })
+  .openapi('Invitation');
 
 export const DeviceSchema = z
   .object({ deviceId: z.string(), platform: z.string().nullable(), appVersion: z.string().nullable(), orderNumberPrefix: z.string(), lastSeenAt: z.string() })

@@ -6,7 +6,7 @@ MarginMate is an offline-first mobile business manager for online sellers, resel
 
 ## Status
 
-**Phase 2 complete — backend & database.** The API (auth, businesses, staff, permissions, idempotency) runs with 89 passing tests. Next: Phase 3, the Flutter app. See [docs/PROGRESS.md](docs/PROGRESS.md).
+**Phase 3 complete — Android app foundation & accounts.** Sign-up, sign-in, password reset and email verification with 6-digit codes, onboarding (business, currency, language), offline start, English/Amharic, on top of the Phase 2 API. Backend 93 tests, app 37 tests + a contract test against the real API. Next: Phase 4, products & inventory. See [docs/PROGRESS.md](docs/PROGRESS.md) and [mobile/README.md](mobile/README.md).
 
 - Backend setup & commands: [backend/README.md](backend/README.md)
 

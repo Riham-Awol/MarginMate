@@ -1,14 +1,12 @@
 import { prisma, withTransaction } from '../db/prisma.js';
 import { newId } from '../utils/ids.js';
-import { randomToken } from '../utils/crypto.js';
 import { AppError, badRequest, conflict, forbidden, notFound, planLimit, versionConflict } from '../utils/errors.js';
 import { serializeMember } from '../utils/serializers.js';
 import { PERMISSIONS } from '../config/permissions.js';
-import { hashSecret } from './tokenService.js';
 import { getEntitlements } from './entitlementService.js';
 import { audit } from './auditService.js';
 import { recordChange } from './changeLogService.js';
-import { appLink, sendEmail } from './emailService.js';
+import { sendEmail } from './emailService.js';
 
 const INVITE_TTL_MS = 7 * 86_400_000;
 
@@ -51,7 +49,6 @@ export async function inviteMember(ctx, inviter, { email, role, permissions }, m
   const pending = await tx.businessMember.findFirst({ where: { businessId: ctx.businessId, invitedEmail: email, status: 'INVITED' } });
   if (pending) throw conflict('ALREADY_INVITED', 'This email already has a pending invitation.');
 
-  const token = randomToken(32);
   const member = await tx.businessMember.create({
     data: {
       id: newId(),
@@ -61,7 +58,6 @@ export async function inviteMember(ctx, inviter, { email, role, permissions }, m
       permissions: permissions ?? {},
       status: 'INVITED',
       invitedById: inviter.id,
-      inviteTokenHash: hashSecret(token),
       inviteExpiresAt: new Date(Date.now() + INVITE_TTL_MS),
     },
   });
@@ -74,20 +70,46 @@ export async function inviteMember(ctx, inviter, { email, role, permissions }, m
       to: email,
       template: 'staffInvite',
       locale: existingUser?.preferredLocale ?? ctx.business.defaultLocale,
-      params: { inviterName: inviter.fullName, businessName: ctx.business.name, role: role.toLowerCase(), link: appLink('/invitations/accept', token) },
+      params: { inviterName: inviter.fullName, businessName: ctx.business.name, role: role.toLowerCase() },
     });
   return { member: serializeMember(member), afterCommit };
 }
 
-export async function acceptInvitation(user, token, meta) {
+const activeInviteWhere = (user) => ({
+  invitedEmail: user.email,
+  status: 'INVITED',
+  inviteExpiresAt: { gt: new Date() },
+  business: { deletedAt: null },
+});
+
+/** Pending invitations addressed to the signed-in user's email. */
+export async function listMyInvitations(user) {
+  const invites = await prisma.businessMember.findMany({
+    where: activeInviteWhere(user),
+    include: { business: true, invitedBy: true },
+    orderBy: { createdAt: 'desc' },
+  });
+  return invites.map((i) => ({
+    id: i.id,
+    businessId: i.businessId,
+    businessName: i.business.name,
+    role: i.role,
+    invitedByName: i.invitedBy?.fullName ?? null,
+    expiresAt: i.inviteExpiresAt.toISOString(),
+  }));
+}
+
+/**
+ * Accepts an invitation addressed to the user's email. The email must be verified first,
+ * otherwise anyone could register with someone else's address and take their invitation.
+ */
+export async function acceptInvitation(user, invitationId, meta) {
+  if (!user.emailVerifiedAt) {
+    throw new AppError(403, 'EMAIL_NOT_VERIFIED', 'Verify your email address before accepting an invitation.');
+  }
   return withTransaction(async (tx) => {
-    const invite = await tx.businessMember.findUnique({ where: { inviteTokenHash: hashSecret(token) }, include: { business: true } });
-    if (!invite || invite.status !== 'INVITED' || !invite.inviteExpiresAt || invite.inviteExpiresAt <= new Date() || invite.business.deletedAt) {
-      throw badRequest('INVALID_TOKEN', 'This invitation is invalid or has expired. Ask the owner to invite you again.');
-    }
-    if (invite.invitedEmail.toLowerCase() !== user.email.toLowerCase()) {
-      throw forbidden('This invitation was sent to a different email address. Sign in with that email to accept it.');
-    }
+    const invite = await tx.businessMember.findFirst({ where: { id: invitationId, ...activeInviteWhere(user) }, include: { business: true } });
+    if (!invite) throw notFound('Invitation');
     const previous = await tx.businessMember.findUnique({ where: { businessId_userId: { businessId: invite.businessId, userId: user.id } } });
     if (previous?.status === 'ACTIVE') throw conflict('ALREADY_MEMBER', 'You are already a member of this business.');
 
@@ -98,14 +120,11 @@ export async function acceptInvitation(user, token, meta) {
       await tx.businessMember.delete({ where: { id: invite.id } });
       member = await tx.businessMember.update({
         where: { id: previous.id },
-        data: { ...accepted, invitedEmail: null, inviteTokenHash: null, inviteExpiresAt: null, version: { increment: 1 } },
+        data: { ...accepted, invitedEmail: null, inviteExpiresAt: null, version: { increment: 1 } },
       });
       await recordChange(tx, invite.businessId, 'business_member', invite.id, 'DELETE');
     } else {
-      member = await tx.businessMember.update({
-        where: { id: invite.id },
-        data: { ...accepted, userId: user.id, inviteTokenHash: null, version: { increment: 1 } },
-      });
+      member = await tx.businessMember.update({ where: { id: invite.id }, data: { ...accepted, userId: user.id, version: { increment: 1 } } });
     }
     await recordChange(tx, invite.businessId, 'business_member', member.id);
     await audit({ businessId: invite.businessId, actorUserId: user.id, action: 'member.join', entityType: 'business_member', entityId: member.id, meta }, tx);
@@ -143,7 +162,7 @@ export async function removeMember(ctx, actorUserId, memberId, meta) {
     if (m.role === 'OWNER') throw forbidden('The owner cannot be removed.');
     const after = await tx.businessMember.update({
       where: { id: m.id },
-      data: { status: 'REMOVED', removedAt: new Date(), inviteTokenHash: null, version: { increment: 1 } },
+      data: { status: 'REMOVED', removedAt: new Date(), version: { increment: 1 } },
       include: { user: true },
     });
     await recordChange(tx, ctx.businessId, 'business_member', m.id);

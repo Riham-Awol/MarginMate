@@ -30,6 +30,9 @@ export const loginLimiter = make({
 /** Per IP across all emails: slows spraying many accounts. */
 export const loginIpLimiter = make({ windowMs: 3_600_000, limit: env.RATE_LIMIT_LOGIN_PER_HOUR_IP, keyGenerator: ip });
 
+/** Per email per hour: caps how many one-time codes can be requested (and so guessed) per account. */
+export const codeEmailLimiter = make({ windowMs: 3_600_000, limit: env.RATE_LIMIT_CODES_PER_HOUR, keyGenerator: (req) => `code|${emailOf(req)}` });
+
 export const registerLimiter = make({ windowMs: 3_600_000, limit: env.RATE_LIMIT_REGISTER_PER_HOUR, keyGenerator: ip });
 
 /** General authenticated API limit, keyed by user when known. */

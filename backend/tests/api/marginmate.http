@@ -105,6 +105,32 @@ Content-Type: application/json
 
 { "email": "hana+1@example.com" }
 
+### Reset password with the 6-digit code from that email
+POST {{base}}/auth/reset-password
+Content-Type: application/json
+
+{ "email": "hana+1@example.com", "code": "123456", "newPassword": "a-new-password-1" }
+
+### Verify email with the 6-digit code sent at registration (signed in)
+POST {{base}}/auth/verify-email
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "code": "123456" }
+
+### Send a new verification code
+POST {{base}}/auth/resend-verification
+Authorization: Bearer {{token}}
+
+### Invitations addressed to my email
+# @name invitations
+GET {{base}}/me/invitations
+Authorization: Bearer {{token}}
+
+### Accept the first invitation (needs a verified email)
+POST {{base}}/me/invitations/{{invitations.response.body.data[0].id}}/accept
+Authorization: Bearer {{token}}
+
 ### Logout this device
 POST {{base}}/auth/logout
 Authorization: Bearer {{token}}

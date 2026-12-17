@@ -19,8 +19,6 @@ const schema = z
     DATABASE_URL: z.string().url(),
     TRUST_PROXY: z.coerce.number().int().min(0).default(0),
     CORS_ORIGINS: z.string().default(''),
-    APP_BASE_URL: z.string().url().default('http://localhost:4000'),
-    APP_LINK_BASE_URL: z.string().url().optional(),
 
     JWT_ACCESS_SECRET: z.string().min(32, 'JWT_ACCESS_SECRET must be at least 32 characters'),
     JWT_ACCESS_TTL_SECONDS: int(900),
@@ -44,6 +42,7 @@ const schema = z
     RATE_LIMIT_LOGIN_PER_MINUTE: int(5),
     RATE_LIMIT_LOGIN_PER_HOUR_IP: int(30),
     RATE_LIMIT_REGISTER_PER_HOUR: int(10),
+    RATE_LIMIT_CODES_PER_HOUR: int(5),
     RATE_LIMIT_API_PER_MINUTE: int(300),
 
     MAX_OWNED_BUSINESSES: int(1),
@@ -84,7 +83,6 @@ function load() {
     isTest: env.NODE_ENV === 'test',
     apiDocsEnabled: env.ENABLE_API_DOCS ? ['true', '1'].includes(env.ENABLE_API_DOCS) : env.NODE_ENV !== 'production',
     corsOrigins: env.CORS_ORIGINS.split(',').map((s) => s.trim()).filter(Boolean),
-    appLinkBaseUrl: env.APP_LINK_BASE_URL ?? env.APP_BASE_URL,
     logLevel: env.LOG_LEVEL ?? (env.NODE_ENV === 'test' ? 'silent' : env.NODE_ENV === 'production' ? 'info' : 'debug'),
   });
 }

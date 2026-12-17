@@ -46,9 +46,6 @@ export const updateMember = async (req, res) =>
 export const removeMember = async (req, res) =>
   send(res, 200, await memberService.removeMember(req.ctx, req.auth.userId, req.valid.params.memberId, requestMeta(req)));
 
-export const acceptInvitation = async (req, res) =>
-  send(res, 200, await memberService.acceptInvitation(req.auth.user, req.valid.body.token, requestMeta(req)));
-
 // ── Payment methods ──
 export const listPaymentMethods = async (req, res) =>
   send(res, 200, await paymentMethodService.listPaymentMethods(req.ctx.businessId, req.valid.query));

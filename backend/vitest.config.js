@@ -19,6 +19,7 @@ export default defineConfig({
       RATE_LIMIT_REGISTER_PER_HOUR: '100000',
       RATE_LIMIT_LOGIN_PER_HOUR_IP: '100000',
       RATE_LIMIT_API_PER_MINUTE: '100000',
+      TRUST_PROXY: '1',
     },
   },
 });

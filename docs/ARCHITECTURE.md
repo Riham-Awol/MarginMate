@@ -62,7 +62,7 @@ The requested stack is kept. The points below are clarifications or small change
 | ORM | Prisma 7 (PostgreSQL) with `@prisma/adapter-pg` | Migrations, typed client. Prisma 7 moves the DB URL to `prisma.config.js` and runs queries through a driver adapter. `Decimal` columns are `Prisma.Decimal` (decimal.js). |
 | Validation | Zod 4 | Each route is declared once (`src/routes/define.js`): the same definition mounts the middleware chain and registers OpenAPI (`@asteasolutions/zod-to-openapi`), so docs cannot drift from validation. |
 | Money (Node) | `decimal.js` (via `Prisma.Decimal`); API transmits money as **strings** (`"1250.00"`) | JSON numbers are floats; strings are exact. |
-| Auth | Argon2id (`argon2`) for passwords; JWT (HS256) access tokens, 15 min; opaque random refresh tokens stored **hashed** in DB, rotated on use with reuse detection | Opaque refresh tokens can be revoked server-side; JWT refresh tokens cannot without a denylist. |
+| Auth | Argon2id (`argon2`) for passwords; JWT (HS256) access tokens, 15 min; opaque random refresh tokens stored **hashed** in DB, rotated on use with reuse detection | Opaque refresh tokens can be revoked server-side; JWT refresh tokens cannot without a denylist. Trade-off: after sign-out or "sign out everywhere", an already-issued access token keeps working until it expires (≤ 15 min); disabled accounts are rejected immediately because every request reloads the user. |
 | API docs | Swagger UI at `/api/docs` (disabled or protected in production) | |
 | Logging | `pino` + `pino-http`, request IDs, PII redaction | Structured logs for Render. |
 | Error monitoring | Sentry free tier (backend + Flutter) — optional | Add only when DSN provided; no-op otherwise. |

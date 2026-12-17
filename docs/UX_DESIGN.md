@@ -25,7 +25,7 @@ Accessibility: white on navy and navy on white exceed WCAG AA. Emerald, amber an
 Dark theme: planned for v1.1; tokens are defined so it can be added without touching widgets.
 
 ### 1.2 Typography
-- Latin: **Inter**; Ethiopic: **Noto Sans Ethiopic** (bundled, offline). Font fallback order set so mixed Amharic/English text renders consistently.
+- Latin: **Noto Sans**; Ethiopic: **Noto Sans Ethiopic** (both bundled as static TTFs under SIL OFL 1.1, so text renders offline). Inter was the first choice but is not distributed as static weights; Noto Sans pairs with the Ethiopic face by design. Font fallback order set so mixed Amharic/English text renders consistently.
 - Scale (sp): Display 32/40 bold (dashboard hero number) · Headline 24/32 semibold · Title 18/24 semibold · Body 16/24 · Body-small 14/20 · Label 12/16 medium.
 - Numbers use tabular figures (`FontFeature.tabularFigures()`) so amounts align in lists.
 - Amharic text gets +10% line height.

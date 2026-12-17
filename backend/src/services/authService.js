@@ -2,16 +2,17 @@ import argon2 from 'argon2';
 import { prisma, withTransaction, Prisma } from '../db/prisma.js';
 import { env } from '../config/env.js';
 import { newId } from '../utils/ids.js';
+import { randomInt } from 'node:crypto';
 import { randomToken } from '../utils/crypto.js';
 import { AppError, conflict, unauthenticated, badRequest } from '../utils/errors.js';
 import { hashSecret, issueSession, revokeAllForUser } from './tokenService.js';
 import { audit } from './auditService.js';
-import { appLink, sendEmail } from './emailService.js';
+import { sendEmail } from './emailService.js';
 import { serializeUser } from '../utils/serializers.js';
 
 const HASH_OPTIONS = { type: argon2.argon2id, memoryCost: env.ARGON2_MEMORY_KIB, timeCost: env.ARGON2_TIME_COST, parallelism: 1 };
-const EMAIL_VERIFY_TTL_MS = 48 * 3_600_000;
-const PASSWORD_RESET_TTL_MS = 3_600_000;
+const EMAIL_VERIFY_TTL_MS = 24 * 3_600_000;
+const PASSWORD_RESET_TTL_MS = 15 * 60_000;
 
 export const hashPassword = (password) => argon2.hash(password, HASH_OPTIONS);
 
@@ -27,25 +28,46 @@ async function verifyPassword(hash, password) {
   }
 }
 
-async function createOneTimeToken(tx, userId, type, ttlMs) {
-  // Only the latest token of a type stays valid.
+const CODE_MAX_ATTEMPTS = 5;
+const codeHash = (userId, type, code) => hashSecret(`${userId}:${type}:${code}`);
+
+/**
+ * Creates a 6-digit one-time code (email verification / password reset).
+ * Codes are typed into the app, so they work without app links or a website.
+ * Only the newest code of a type stays valid; it is stored only as a keyed hash.
+ */
+async function createOneTimeCode(tx, userId, type, ttlMs) {
   await tx.authToken.updateMany({ where: { userId, type, usedAt: null }, data: { usedAt: new Date() } });
-  const token = randomToken(32);
+  const code = String(randomInt(0, 1_000_000)).padStart(6, '0');
   await tx.authToken.create({
-    data: { id: newId(), userId, type, tokenHash: hashSecret(token), expiresAt: new Date(Date.now() + ttlMs) },
+    data: { id: newId(), userId, type, tokenHash: codeHash(userId, type, code), expiresAt: new Date(Date.now() + ttlMs) },
   });
-  return token;
+  return code;
 }
 
-async function consumeOneTimeToken(tx, token, type) {
-  const record = await tx.authToken.findUnique({ where: { tokenHash: hashSecret(token) } });
-  if (!record || record.type !== type || record.usedAt || record.expiresAt <= new Date()) {
-    throw badRequest('INVALID_TOKEN', 'This link is invalid or has expired. Please request a new one.');
+const invalidCode = (details) => badRequest('INVALID_CODE', 'The code is incorrect or has expired. Request a new code.', details);
+
+/**
+ * Checks a code for a user. Wrong guesses are counted; after CODE_MAX_ATTEMPTS the code is dead,
+ * so a 6-digit code cannot be brute-forced. Wrong attempts are committed even though we throw.
+ */
+async function consumeOneTimeCode(userId, type, code) {
+  const record = await prisma.authToken.findFirst({
+    where: { userId, type, usedAt: null, expiresAt: { gt: new Date() } },
+    orderBy: { createdAt: 'desc' },
+  });
+  if (!record || record.attempts >= CODE_MAX_ATTEMPTS) throw invalidCode({ attemptsRemaining: 0 });
+  if (record.tokenHash !== codeHash(userId, type, code)) {
+    const updated = await prisma.authToken.update({ where: { id: record.id }, data: { attempts: { increment: 1 } } });
+    throw invalidCode({ attemptsRemaining: Math.max(0, CODE_MAX_ATTEMPTS - updated.attempts) });
   }
-  // Conditional update: two concurrent uses cannot both succeed.
-  const { count } = await tx.authToken.updateMany({ where: { id: record.id, usedAt: null }, data: { usedAt: new Date() } });
-  if (count !== 1) throw badRequest('INVALID_TOKEN', 'This link is invalid or has expired. Please request a new one.');
   return record;
+}
+
+/** Marks a checked code as used inside the caller's transaction (fails if used concurrently). */
+async function markCodeUsed(tx, record) {
+  const { count } = await tx.authToken.updateMany({ where: { id: record.id, usedAt: null }, data: { usedAt: new Date() } });
+  if (count !== 1) throw invalidCode({ attemptsRemaining: 0 });
 }
 
 async function listBusinesses(userId) {
@@ -59,14 +81,14 @@ async function listBusinesses(userId) {
 
 export async function register({ fullName, email, password, phone, preferredLocale, deviceId }, meta) {
   const passwordHash = await hashPassword(password);
-  let verifyToken;
+  let verifyCode;
   let result;
   try {
     result = await withTransaction(async (tx) => {
       const user = await tx.user.create({
         data: { id: newId(), email, passwordHash, fullName, phone: phone ?? null, preferredLocale },
       });
-      verifyToken = await createOneTimeToken(tx, user.id, 'EMAIL_VERIFY', EMAIL_VERIFY_TTL_MS);
+      verifyCode = await createOneTimeCode(tx, user.id, 'EMAIL_VERIFY', EMAIL_VERIFY_TTL_MS);
       const session = await issueSession(tx, user, deviceId, meta);
       await audit({ actorUserId: user.id, action: 'auth.register', entityType: 'user', entityId: user.id, meta }, tx);
       return { user, session };
@@ -81,7 +103,7 @@ export async function register({ fullName, email, password, phone, preferredLoca
     to: result.user.email,
     template: 'verifyEmail',
     locale: result.user.preferredLocale,
-    params: { name: result.user.fullName, link: appLink('/verify-email', verifyToken) },
+    params: { name: result.user.fullName, code: verifyCode },
   });
   return { user: serializeUser(result.user), businesses: [], ...result.session };
 }
@@ -157,54 +179,46 @@ export async function logoutAll(userId, meta) {
   await audit({ actorUserId: userId, action: 'auth.logout_all', entityType: 'user', entityId: userId, meta });
 }
 
-export async function verifyEmail(token, meta) {
+export async function verifyEmail(user, code, meta) {
+  if (user.emailVerifiedAt) throw conflict('ALREADY_VERIFIED', 'Your email is already verified.');
+  const record = await consumeOneTimeCode(user.id, 'EMAIL_VERIFY', code);
   await withTransaction(async (tx) => {
-    const record = await consumeOneTimeToken(tx, token, 'EMAIL_VERIFY');
-    await tx.user.update({ where: { id: record.userId }, data: { emailVerifiedAt: new Date() } });
-    await audit({ actorUserId: record.userId, action: 'auth.email_verified', entityType: 'user', entityId: record.userId, meta }, tx);
+    await markCodeUsed(tx, record);
+    await tx.user.update({ where: { id: user.id }, data: { emailVerifiedAt: new Date() } });
+    await audit({ actorUserId: user.id, action: 'auth.email_verified', entityType: 'user', entityId: user.id, meta }, tx);
   });
 }
 
 export async function resendVerification(user) {
   if (user.emailVerifiedAt) throw conflict('ALREADY_VERIFIED', 'Your email is already verified.');
-  const token = await withTransaction((tx) => createOneTimeToken(tx, user.id, 'EMAIL_VERIFY', EMAIL_VERIFY_TTL_MS));
-  await sendEmail({
-    to: user.email,
-    template: 'verifyEmail',
-    locale: user.preferredLocale,
-    params: { name: user.fullName, link: appLink('/verify-email', token) },
-  });
+  const code = await withTransaction((tx) => createOneTimeCode(tx, user.id, 'EMAIL_VERIFY', EMAIL_VERIFY_TTL_MS));
+  await sendEmail({ to: user.email, template: 'verifyEmail', locale: user.preferredLocale, params: { name: user.fullName, code } });
 }
 
 /** Always succeeds from the caller's point of view (no account enumeration). */
 export async function forgotPassword(email, meta) {
   const user = await prisma.user.findUnique({ where: { email } });
   if (!user || user.deletedAt || user.status === 'DISABLED') return;
-  const token = await withTransaction(async (tx) => {
-    const t = await createOneTimeToken(tx, user.id, 'PASSWORD_RESET', PASSWORD_RESET_TTL_MS);
+  const code = await withTransaction(async (tx) => {
+    const c = await createOneTimeCode(tx, user.id, 'PASSWORD_RESET', PASSWORD_RESET_TTL_MS);
     await audit({ actorUserId: user.id, action: 'auth.password_reset_requested', entityType: 'user', entityId: user.id, meta }, tx);
-    return t;
+    return c;
   });
-  await sendEmail({
-    to: user.email,
-    template: 'passwordReset',
-    locale: user.preferredLocale,
-    params: { name: user.fullName, link: appLink('/reset-password', token) },
-  });
+  await sendEmail({ to: user.email, template: 'passwordReset', locale: user.preferredLocale, params: { name: user.fullName, code } });
 }
 
-export async function resetPassword({ token, newPassword }, meta) {
+export async function resetPassword({ email, code, newPassword }, meta) {
+  const user = await prisma.user.findUnique({ where: { email } });
+  // Unknown accounts get the same error as a wrong code (no account enumeration).
+  if (!user || user.deletedAt || user.status === 'DISABLED') throw invalidCode({ attemptsRemaining: 0 });
+  const record = await consumeOneTimeCode(user.id, 'PASSWORD_RESET', code);
   const passwordHash = await hashPassword(newPassword);
   await withTransaction(async (tx) => {
-    const record = await consumeOneTimeToken(tx, token, 'PASSWORD_RESET');
+    await markCodeUsed(tx, record);
     // Proving control of the inbox also verifies the email address.
-    const user = await tx.user.findUniqueOrThrow({ where: { id: record.userId } });
-    await tx.user.update({
-      where: { id: record.userId },
-      data: { passwordHash, emailVerifiedAt: user.emailVerifiedAt ?? new Date() },
-    });
-    await revokeAllForUser(tx, record.userId, 'PASSWORD_RESET');
-    await audit({ actorUserId: record.userId, action: 'auth.password_reset', entityType: 'user', entityId: record.userId, meta }, tx);
+    await tx.user.update({ where: { id: user.id }, data: { passwordHash, emailVerifiedAt: user.emailVerifiedAt ?? new Date() } });
+    await revokeAllForUser(tx, user.id, 'PASSWORD_RESET');
+    await audit({ actorUserId: user.id, action: 'auth.password_reset', entityType: 'user', entityId: user.id, meta }, tx);
   });
 }
 

@@ -1,17 +1,19 @@
 import { randomUUID } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
-import { api, auth, lastEmailTo, ownerWithBusiness, registerUser, setPlan, tokenFrom } from '../helpers/api.js';
+import { api, auth, ownerWithBusiness, registerUser, setPlan, verifyEmailOf } from '../helpers/api.js';
 import { prisma } from '../helpers/db.js';
 
 const invite = (owner, businessId, body, key = randomUUID()) =>
   api().post(`/api/v1/businesses/${businessId}/members`).set(auth(owner)).set('Idempotency-Key', key).send(body);
 
+const accept = (session, invitationId) => api().post(`/api/v1/me/invitations/${invitationId}/accept`).set(auth(session));
+
 async function inviteAndAccept(owner, businessId, role = 'STAFF') {
   const staff = await registerUser();
+  await verifyEmailOf(staff);
   const res = await invite(owner, businessId, { email: staff.email, role });
   if (res.status !== 201) throw new Error(JSON.stringify(res.body));
-  const token = tokenFrom(lastEmailTo(staff.email, 'staffInvite'));
-  const accepted = await api().post('/api/v1/invitations/accept').set(auth(staff)).send({ token });
+  const accepted = await accept(staff, res.body.data.id);
   if (accepted.status !== 200) throw new Error(JSON.stringify(accepted.body));
   return { staff, memberId: accepted.body.data.memberId };
 }
@@ -39,21 +41,36 @@ describe('staff invitations', () => {
   it('only the invited email can accept', async () => {
     const { owner, business } = await ownerWithBusiness();
     await setPlan(business.id, 'BUSINESS');
-    await invite(owner, business.id, { email: 'intended@example.test', role: 'STAFF' });
-    const token = tokenFrom(lastEmailTo('intended@example.test', 'staffInvite'));
+    const sent = await invite(owner, business.id, { email: 'intended@example.test', role: 'STAFF' });
     const intruder = await registerUser();
-    const res = await api().post('/api/v1/invitations/accept').set(auth(intruder)).send({ token });
-    expect(res.status).toBe(403);
+    await verifyEmailOf(intruder);
+    expect((await api().get('/api/v1/me/invitations').set(auth(intruder))).body.data).toEqual([]);
+    expect((await accept(intruder, sent.body.data.id)).status).toBe(404);
+  });
+
+  it('lists pending invitations for my email; acceptance requires a verified email', async () => {
+    const { owner, business } = await ownerWithBusiness();
+    await setPlan(business.id, 'BUSINESS');
+    const staff = await registerUser();
+    const sent = await invite(owner, business.id, { email: staff.email, role: 'MANAGER' });
+    const list = await api().get('/api/v1/me/invitations').set(auth(staff));
+    expect(list.body.data).toEqual([expect.objectContaining({ id: sent.body.data.id, businessName: 'Hana Boutique', role: 'MANAGER', invitedByName: 'Test Seller' })]);
+    const unverified = await accept(staff, sent.body.data.id);
+    expect(unverified.status).toBe(403);
+    expect(unverified.body.error.code).toBe('EMAIL_NOT_VERIFIED');
+    await verifyEmailOf(staff);
+    expect((await accept(staff, sent.body.data.id)).status).toBe(200);
+    expect((await api().get('/api/v1/me/invitations').set(auth(staff))).body.data).toEqual([]);
   });
 
   it('expired invitations cannot be accepted', async () => {
     const { owner, business } = await ownerWithBusiness();
     await setPlan(business.id, 'BUSINESS');
     const staff = await registerUser();
-    await invite(owner, business.id, { email: staff.email, role: 'STAFF' });
+    await verifyEmailOf(staff);
+    const sent = await invite(owner, business.id, { email: staff.email, role: 'STAFF' });
     await prisma.businessMember.updateMany({ where: { businessId: business.id, status: 'INVITED' }, data: { inviteExpiresAt: new Date(Date.now() - 1) } });
-    const token = tokenFrom(lastEmailTo(staff.email, 'staffInvite'));
-    expect((await api().post('/api/v1/invitations/accept').set(auth(staff)).send({ token })).body.error.code).toBe('INVALID_TOKEN');
+    expect((await accept(staff, sent.body.data.id)).status).toBe(404);
   });
 
   it('rejects duplicate pending invitations and existing members', async () => {
@@ -140,9 +157,8 @@ describe('roles and permissions', () => {
     expect(res.body.data.status).toBe('REMOVED');
     expect((await api().get(`/api/v1/businesses/${business.id}`).set(auth(staff))).status).toBe(404);
 
-    await invite(owner, business.id, { email: staff.email, role: 'MANAGER' });
-    const token = tokenFrom(lastEmailTo(staff.email, 'staffInvite'));
-    const back = await api().post('/api/v1/invitations/accept').set(auth(staff)).send({ token });
+    const again = await invite(owner, business.id, { email: staff.email, role: 'MANAGER' });
+    const back = await accept(staff, again.body.data.id);
     expect(back.status).toBe(200);
     expect(back.body.data).toMatchObject({ role: 'MANAGER', memberId });
   });

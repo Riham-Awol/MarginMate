@@ -259,6 +259,8 @@ model AuthToken {
   userId    String        @map("user_id") @db.Uuid
   type      AuthTokenType
   tokenHash String        @unique @map("token_hash") @db.VarChar(128)
+  /// Wrong guesses against this one-time code; the code is refused after the limit.
+  attempts  Int           @default(0)
   expiresAt DateTime      @map("expires_at") @db.Timestamptz(3)
   usedAt    DateTime?     @map("used_at") @db.Timestamptz(3)
   createdAt DateTime      @default(now()) @map("created_at") @db.Timestamptz(3)
@@ -375,7 +377,6 @@ model BusinessMember {
   permissions     Json         @default("{}")
   status          MemberStatus
   invitedById     String?      @map("invited_by") @db.Uuid
-  inviteTokenHash String?      @unique @map("invite_token_hash") @db.VarChar(128)
   inviteExpiresAt DateTime?    @map("invite_expires_at") @db.Timestamptz(3)
   joinedAt        DateTime?    @map("joined_at") @db.Timestamptz(3)
   removedAt       DateTime?    @map("removed_at") @db.Timestamptz(3)

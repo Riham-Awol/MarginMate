@@ -42,7 +42,9 @@ Money is always a **string** with 2 dp (`"1250.00"`), unit costs 4 dp; every mon
 ### 1.5 Rate limits (initial)
 | Scope | Limit |
 |---|---|
-| `POST /auth/login`, `/auth/forgot-password` | 5/min per IP+email, 30/hour per IP |
+| `POST /auth/login`, `/auth/forgot-password`, `/auth/reset-password` | 5/min per IP+email, 30/hour per IP |
+| Emailed codes (`forgot-password`) | 5/hour per email (`RATE_LIMIT_CODES_PER_HOUR`) |
+| A 6-digit code | 5 wrong attempts, then it is used up (`INVALID_CODE`, `details.attemptsRemaining`) |
 | `POST /auth/register` | 10/hour per IP |
 | Authenticated API | 300/min per user |
 | `POST /sync/push` | 60/min per device |
@@ -54,7 +56,7 @@ Default role sets: **Owner** = all; **Manager** = all except `staff.manage`, `bi
 
 ## 2. Endpoint catalogue
 
-**Implementation status (Phase 2):** implemented and tested — §2.1 System, §2.2 Auth & profile (except `/me/export`, v1.1), §2.3 Businesses & staff (incl. payment methods and audit log), and from §2.12 the plan catalogue and `GET /businesses/:bid/entitlements`. Everything else is designed here and built in its phase. The live, authoritative contract is Swagger at `/api/docs`, generated from the same Zod validators that check requests.
+**Implementation status (Phase 3):** implemented and tested — §2.1 System, §2.2 Auth & profile (except `/me/export`, v1.1), §2.3 Businesses & staff (incl. payment methods and audit log), and from §2.12 the plan catalogue and `GET /businesses/:bid/entitlements`. Everything else is designed here and built in its phase. The live, authoritative contract is Swagger at `/api/docs`, generated from the same Zod validators that check requests.
 
 
 Legend — Ent.: entitlement required beyond Free; Idem.: Idempotency-Key required.
@@ -67,6 +69,8 @@ Legend — Ent.: entitlement required beyond Free; Idem.: Idempotency-Key requir
 | GET | `/meta/app-config` | Min supported app version, feature flags, supported currencies/locales |
 
 ### 2.2 Auth & profile
+Codes instead of links: emails carry a 6-digit code typed into the app, so no deep-link or web page is needed and links can't be phished or pre-fetched by mail scanners. Codes are stored only as HMAC hashes.
+
 | Method | Path | Description |
 |---|---|---|
 | POST | `/auth/register` | `{fullName, email, password, preferredLocale}` → user + tokens; sends verification email |
@@ -74,13 +78,15 @@ Legend — Ent.: entitlement required beyond Free; Idem.: Idempotency-Key requir
 | POST | `/auth/refresh` | `{refreshToken, deviceId}` → rotated pair; reuse → family revoked, 401 |
 | POST | `/auth/logout` | Revoke current device's refresh token |
 | POST | `/auth/logout-all` | Revoke all sessions |
-| POST | `/auth/verify-email` | `{token}` |
-| POST | `/auth/resend-verification` | |
-| POST | `/auth/forgot-password` | `{email}` → always 202 (no account enumeration) |
-| POST | `/auth/reset-password` | `{token, newPassword}` → revokes all sessions |
+| POST | `/auth/verify-email` | Authenticated. `{code}` — the 6-digit code from the email (valid 24 h). `ALREADY_VERIFIED` if done |
+| POST | `/auth/resend-verification` | Authenticated. Emails a new code (older codes stop working) |
+| POST | `/auth/forgot-password` | `{email}` → always 202 (no account enumeration); emails a 6-digit code valid 15 min |
+| POST | `/auth/reset-password` | `{email, code, newPassword}` → revokes all sessions. Wrong/expired code or unknown email → `INVALID_CODE` |
 | GET / PATCH | `/me` | Profile (name, phone, locale) |
 | POST | `/me/change-password` | `{currentPassword, newPassword}` |
 | POST | `/me/devices` | Register device / FCM token |
+| GET | `/me/invitations` | Pending staff invitations addressed to my email |
+| POST | `/me/invitations/:id/accept` | Join the business. Requires a verified email (`EMAIL_NOT_VERIFIED`) |
 | DELETE | `/me` | Request account deletion (`{password}`); 7-day grace, then purge/anonymize |
 | GET | `/me/export` | Data export request (async, emailed link) — v1.1 |
 
@@ -94,7 +100,6 @@ Legend — Ent.: entitlement required beyond Free; Idem.: Idempotency-Key requir
 | POST | `/businesses/:bid/members` | Invite by email + role — Ent. `staff` |
 | PATCH | `/businesses/:bid/members/:mid` | Role/permissions |
 | DELETE | `/businesses/:bid/members/:mid` | Remove (revokes access immediately) |
-| POST | `/invitations/:token/accept` | |
 | GET / POST / PATCH | `/businesses/:bid/payment-methods[/:id]` | Configurable payment methods |
 | GET | `/businesses/:bid/audit-logs` | Owner/Manager; Ent. `staffActivity` for staff filters |
 

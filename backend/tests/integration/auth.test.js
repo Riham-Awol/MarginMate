@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { api, auth, deviceId, lastEmailTo, registerUser, tokenFrom, uniqueEmail } from '../helpers/api.js';
+import { api, auth, codeFrom, deviceId, lastEmailTo, registerUser, uniqueEmail } from '../helpers/api.js';
 import { prisma } from '../helpers/db.js';
 
 const login = (email, password, did) => api().post('/api/v1/auth/login').send({ email, password, deviceId: did });
@@ -20,7 +20,7 @@ describe('registration', () => {
     expect(stored.passwordHash).toMatch(/^\$argon2id\$/);
     const rt = await prisma.refreshToken.findFirst({ where: { userId: stored.id } });
     expect(rt.tokenHash).not.toBe(res.body.data.refreshToken);
-    expect(lastEmailTo(email.toLowerCase(), 'verifyEmail').subject).toContain('ኢሜይል'); // Amharic template
+    expect(lastEmailTo(email.toLowerCase(), 'verifyEmail').subject).toContain('ማረጋገጫ'); // Amharic template
   });
 
   it('rejects duplicate emails (case-insensitive)', async () => {
@@ -156,54 +156,100 @@ describe('logout', () => {
   });
 });
 
-describe('email verification', () => {
-  it('verifies with the emailed token, once', async () => {
+const wrongCode = (c) => String((Number(c) + 1) % 1_000_000).padStart(6, '0');
+
+describe('email verification (6-digit code)', () => {
+  it('verifies with the emailed code, once', async () => {
     const u = await registerUser();
-    const token = tokenFrom(lastEmailTo(u.email, 'verifyEmail'));
-    expect((await api().post('/api/v1/auth/verify-email').send({ token })).status).toBe(204);
+    const code = codeFrom(lastEmailTo(u.email, 'verifyEmail'));
+    expect(code).toMatch(/^\d{6}$/);
+    expect((await api().post('/api/v1/auth/verify-email').set(auth(u)).send({ code })).status).toBe(204);
     expect((await api().get('/api/v1/me').set(auth(u))).body.data.user.emailVerified).toBe(true);
-    const again = await api().post('/api/v1/auth/verify-email').send({ token });
-    expect(again.status).toBe(400);
-    expect(again.body.error.code).toBe('INVALID_TOKEN');
+    const again = await api().post('/api/v1/auth/verify-email').set(auth(u)).send({ code });
+    expect(again.body.error.code).toBe('ALREADY_VERIFIED');
   });
 
-  it('resending invalidates the previous link', async () => {
+  it('requires sign-in and a well-formed code', async () => {
     const u = await registerUser();
-    const oldToken = tokenFrom(lastEmailTo(u.email, 'verifyEmail'));
+    expect((await api().post('/api/v1/auth/verify-email').send({ code: '123456' })).status).toBe(401);
+    expect((await api().post('/api/v1/auth/verify-email').set(auth(u)).send({ code: '12ab56' })).status).toBe(400);
+  });
+
+  it('locks the code after 5 wrong attempts', async () => {
+    const u = await registerUser();
+    const code = codeFrom(lastEmailTo(u.email, 'verifyEmail'));
+    const remaining = [];
+    for (let i = 0; i < 5; i += 1) {
+      const res = await api().post('/api/v1/auth/verify-email').set(auth(u)).send({ code: wrongCode(code) });
+      expect(res.body.error.code).toBe('INVALID_CODE');
+      remaining.push(res.body.error.details.attemptsRemaining);
+    }
+    expect(remaining).toEqual([4, 3, 2, 1, 0]);
+    // Even the right code no longer works.
+    expect((await api().post('/api/v1/auth/verify-email').set(auth(u)).send({ code })).status).toBe(400);
+  });
+
+  it('resending invalidates the previous code', async () => {
+    const u = await registerUser();
+    const oldCode = codeFrom(lastEmailTo(u.email, 'verifyEmail'));
     expect((await api().post('/api/v1/auth/resend-verification').set(auth(u))).status).toBe(202);
-    const newToken = tokenFrom(lastEmailTo(u.email, 'verifyEmail'));
-    expect(newToken).not.toBe(oldToken);
-    expect((await api().post('/api/v1/auth/verify-email').send({ token: oldToken })).status).toBe(400);
-    expect((await api().post('/api/v1/auth/verify-email').send({ token: newToken })).status).toBe(204);
+    const newCode = codeFrom(lastEmailTo(u.email, 'verifyEmail'));
+    if (newCode !== oldCode) expect((await api().post('/api/v1/auth/verify-email').set(auth(u)).send({ code: oldCode })).status).toBe(400);
+    expect((await api().post('/api/v1/auth/verify-email').set(auth(u)).send({ code: newCode })).status).toBe(204);
     expect((await api().post('/api/v1/auth/resend-verification').set(auth(u))).body.error.code).toBe('ALREADY_VERIFIED');
   });
 });
 
-describe('password reset', () => {
+describe('password reset (6-digit code)', () => {
+  const reset = (body) => api().post('/api/v1/auth/reset-password').send(body);
+
   it('always answers 202 and only emails real accounts', async () => {
     const ghost = uniqueEmail('ghost');
     expect((await api().post('/api/v1/auth/forgot-password').send({ email: ghost })).status).toBe(202);
     expect(lastEmailTo(ghost)).toBeUndefined();
+    // Unknown email gets the same error as a wrong code.
+    expect((await reset({ email: ghost, code: '123456', newPassword: 'brand-new-password-7' })).body.error.code).toBe('INVALID_CODE');
   });
 
-  it('resets the password, signs out every device and the link works once', async () => {
+  it('resets the password, signs out every device and the code works once', async () => {
     const u = await registerUser();
     await api().post('/api/v1/auth/forgot-password').send({ email: u.email });
-    const token = tokenFrom(lastEmailTo(u.email, 'passwordReset'));
-    const res = await api().post('/api/v1/auth/reset-password').send({ token, newPassword: 'brand-new-password-7' });
-    expect(res.status).toBe(204);
+    const code = codeFrom(lastEmailTo(u.email, 'passwordReset'));
+    expect((await reset({ email: u.email, code, newPassword: 'brand-new-password-7' })).status).toBe(204);
     expect((await refresh(u.refreshToken, u.deviceId)).status).toBe(401);
     expect((await login(u.email, u.password, deviceId())).status).toBe(401);
     expect((await login(u.email, 'brand-new-password-7', deviceId())).status).toBe(200);
-    expect((await api().post('/api/v1/auth/reset-password').send({ token, newPassword: 'another-password-8' })).status).toBe(400);
+    expect((await reset({ email: u.email, code, newPassword: 'another-password-8' })).status).toBe(400);
   });
 
-  it('rejects expired reset tokens', async () => {
+  it('rejects expired codes and locks after 5 wrong guesses', async () => {
     const u = await registerUser();
     await api().post('/api/v1/auth/forgot-password').send({ email: u.email });
-    const token = tokenFrom(lastEmailTo(u.email, 'passwordReset'));
-    await prisma.authToken.updateMany({ where: { type: 'PASSWORD_RESET' }, data: { expiresAt: new Date(Date.now() - 1) } });
-    expect((await api().post('/api/v1/auth/reset-password').send({ token, newPassword: 'brand-new-password-7' })).status).toBe(400);
+    const code = codeFrom(lastEmailTo(u.email, 'passwordReset'));
+    for (let i = 0; i < 5; i += 1) {
+      // Different IPs so the per-minute limiter does not interfere: this tests the per-code lock.
+      const res = await api().post('/api/v1/auth/reset-password').set('X-Forwarded-For', `10.8.0.${i}`).send({ email: u.email, code: wrongCode(code), newPassword: 'brand-new-password-7' });
+      expect(res.body.error.code).toBe('INVALID_CODE');
+    }
+    // From a different IP (so the per-minute limiter is not what stops it): the code itself is now dead.
+    const afterLock = await api().post('/api/v1/auth/reset-password').set('X-Forwarded-For', '10.9.9.9').send({ email: u.email, code, newPassword: 'brand-new-password-7' });
+    expect(afterLock.status).toBe(400);
+    expect(afterLock.body.error.code).toBe('INVALID_CODE');
+
+    const v = await registerUser();
+    await api().post('/api/v1/auth/forgot-password').send({ email: v.email });
+    const code2 = codeFrom(lastEmailTo(v.email, 'passwordReset'));
+    const user = await prisma.user.findUnique({ where: { email: v.email } });
+    await prisma.authToken.updateMany({ where: { userId: user.id, type: 'PASSWORD_RESET' }, data: { expiresAt: new Date(Date.now() - 1) } });
+    expect((await reset({ email: v.email, code: code2, newPassword: 'brand-new-password-7' })).status).toBe(400);
+  });
+
+  it('limits how many codes one email can request per hour', async () => {
+    const u = await registerUser();
+    const statuses = [];
+    for (let i = 0; i < 6; i += 1) statuses.push((await api().post('/api/v1/auth/forgot-password').set('X-Forwarded-For', `10.0.0.${i}`).send({ email: u.email })).status);
+    expect(statuses.slice(0, 5).every((s) => s === 202)).toBe(true);
+    expect(statuses[5]).toBe(429);
   });
 });
 

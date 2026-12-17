@@ -2,7 +2,6 @@ import { Router } from 'express';
 import { z } from '../../openapi/registry.js';
 import * as c from '../../controllers/businessController.js';
 import * as v from '../../validators/businessValidators.js';
-import { tokenBody } from '../../validators/authValidators.js';
 import { defineRoute } from '../define.js';
 
 export const businessRouter = Router();
@@ -22,7 +21,6 @@ r({ tags, method: 'get', path: `${B}/members`, summary: 'List members and pendin
 r({ tags, method: 'post', path: `${B}/members`, summary: 'Invite a staff member (Business plan)', business: true, permissions: ['staff.manage'], idempotent: true, request: { params: v.businessIdParams, body: v.inviteMemberBody }, response: { status: 201, data: v.MemberSchema }, errors: [409], handler: c.inviteMember });
 r({ tags, method: 'patch', path: `${B}/members/:memberId`, summary: 'Change role or permissions', business: true, permissions: ['staff.manage'], request: { params: v.memberParams, body: v.updateMemberBody }, response: { data: v.MemberSchema }, errors: [409], handler: c.updateMember });
 r({ tags, method: 'delete', path: `${B}/members/:memberId`, summary: 'Remove a member or cancel an invitation', business: true, permissions: ['staff.manage'], request: { params: v.memberParams }, response: { data: v.MemberSchema }, handler: c.removeMember });
-r({ tags, method: 'post', path: '/invitations/accept', summary: 'Accept a staff invitation', description: 'The signed-in user must have the invited email address.', request: { body: tokenBody }, response: { data: z.object({ businessId: z.string().uuid(), businessName: z.string(), role: z.string(), memberId: z.string().uuid() }) }, errors: [403, 409], handler: c.acceptInvitation });
 
 // Payment methods
 tags = ['Payment methods'];

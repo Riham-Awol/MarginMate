@@ -3,6 +3,7 @@ import * as userService from '../services/userService.js';
 import { requestMeta } from '../middleware/requestId.js';
 import { send } from '../utils/respond.js';
 import { serializeUser } from '../utils/serializers.js';
+import * as memberService from '../services/memberService.js';
 
 export const register = async (req, res) => send(res, 201, await authService.register(req.valid.body, requestMeta(req)));
 export const login = async (req, res) => send(res, 200, await authService.login(req.valid.body, requestMeta(req)));
@@ -19,7 +20,7 @@ export async function logoutAll(req, res) {
 }
 
 export async function verifyEmail(req, res) {
-  await authService.verifyEmail(req.valid.body.token, requestMeta(req));
+  await authService.verifyEmail(req.auth.user, req.valid.body.code, requestMeta(req));
   res.status(204).end();
 }
 
@@ -51,3 +52,8 @@ export const deleteMe = async (req, res) =>
   send(res, 202, await authService.requestAccountDeletion(req.auth.user, req.valid.body.password, requestMeta(req)));
 
 export const registerDevice = async (req, res) => send(res, 200, await userService.registerDevice(req.auth.userId, req.valid.body));
+
+export const listMyInvitations = async (req, res) => send(res, 200, await memberService.listMyInvitations(req.auth.user));
+
+export const acceptInvitation = async (req, res) =>
+  send(res, 200, await memberService.acceptInvitation(req.auth.user, req.valid.params.invitationId, requestMeta(req)));

@@ -138,9 +138,9 @@ git switch claude/zealous-meitner-lruyvp
 ```
 (Use your own branch name once we start developing on a feature branch.)
 
-## 8. Environment variables (preview — files arrive in Phase 2)
+## 8. Environment variables
 
-The backend will read configuration from `backend/.env` (ignored by Git). You will copy `backend/.env.example` and fill in values:
+The backend reads configuration from `backend/.env` (ignored by Git). Copy `backend/.env.example` and fill in values (the full list with comments is in that file):
 
 | Variable | What it is | Where to get it (development) |
 |---|---|---|
@@ -150,7 +150,6 @@ The backend will read configuration from `backend/.env` (ignored by Git). You wi
 | `DATABASE_URL_TEST` | Test DB | same with `marginmate_test` |
 | `JWT_ACCESS_SECRET` | Signs access tokens | Generate locally (command below) |
 | `REFRESH_TOKEN_PEPPER` | Extra secret mixed into refresh-token hashes | Generate locally |
-| `APP_BASE_URL` | Used in email links | `http://localhost:4000` |
 | `CORS_ORIGINS` | Allowed web origins | Empty for mobile-only dev |
 | `EMAIL_TRANSPORT` | `console` (prints emails to the terminal) or `smtp` | `console` in dev — no account needed |
 | `STORAGE_DRIVER` | `local` (dev disk) or `s3` | `local` in dev; Supabase keys only in Phase 4/10 |
@@ -184,4 +183,45 @@ flutter doctor
 - [ ] An emulator starts from Android Studio's Device Manager, or a phone appears in `flutter devices`.
 - [ ] The repository is cloned and on the development branch.
 
-Once all boxes are ticked, you are ready for Phase 2.
+Once all boxes are ticked, you are ready to run the backend (`backend/README.md`) and the app (section 10).
+
+## 10. Run the Android app
+
+With the backend running in one PowerShell window (`cd C:\dev\marginmate\backend; npm run dev`), open a second window:
+```powershell
+cd C:\dev\marginmate\mobile
+flutter pub get
+flutter run --dart-define=API_BASE_URL=http://10.0.2.2:4000/api/v1
+```
+- `flutter pub get` downloads the app's packages (first time: a few minutes).
+- `flutter run` builds a debug app, installs it on the running emulator and opens it. Press `r` in the window to reload after code changes, `q` to quit.
+- Verification and password-reset codes appear in the **backend** window (development email mode).
+
+Real phone: enable *Developer options → USB debugging*, connect by USB, accept the prompt on the phone, then:
+```powershell
+adb reverse tcp:4000 tcp:4000
+flutter run --dart-define=API_BASE_URL=http://localhost:4000/api/v1
+```
+`adb reverse` makes the phone's `localhost:4000` reach your PC. (`adb` is in `%LOCALAPPDATA%\Android\Sdk\platform-tools`; add that folder to PATH if the command isn't found.)
+
+Run the app's checks:
+```powershell
+flutter analyze
+flutter test
+```
+
+## 11. Release signing (needed only before publishing — Phase 10)
+
+Google Play requires every update to be signed with the same upload key. Create it once and **keep it out of Git**:
+```powershell
+cd C:\dev\marginmate\mobile\android
+keytool -genkey -v -keystore upload-keystore.jks -keyalg RSA -keysize 2048 -validity 10000 -alias upload
+```
+`keytool` ships with Android Studio's JDK (`C:\Program Files\Android\Android Studio\jbr\bin`). It asks for passwords — choose strong ones and store them in a password manager. Then create `mobile\android\key.properties`:
+```
+storeFile=../upload-keystore.jks
+storePassword=<the store password you chose>
+keyAlias=upload
+keyPassword=<the key password you chose>
+```
+Both files are ignored by Git (`.gitignore` covers `*.jks` and `key.properties`). Back them up somewhere safe: losing the upload key means asking Google to reset it. Without `key.properties`, release builds are signed with the debug key and must not be uploaded.

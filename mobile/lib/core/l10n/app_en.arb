@@ -1,0 +1,213 @@
+{
+  "@@locale": "en",
+  "appName": "MarginMate",
+  "tagline": "Your business. Your numbers. Your growth.",
+  "continueButton": "Continue",
+  "back": "Back",
+  "cancel": "Cancel",
+  "save": "Save",
+  "retry": "Try again",
+  "optional": "Optional",
+  "loading": "Loading…",
+  "errorGeneric": "Something went wrong. Please try again.",
+  "errorNetwork": "No connection to MarginMate. Check your internet and try again.",
+  "errorSessionExpired": "Your session ended. Please sign in again.",
+  "errorInvalidCredentials": "Email or password is incorrect.",
+  "errorEmailInUse": "An account with this email already exists. Try signing in.",
+  "errorInvalidCode": "The code is incorrect or has expired.",
+  "errorInvalidCodeAttempts": "The code is incorrect. {count, plural, =0{No attempts left — request a new code.} =1{1 attempt left.} other{{count} attempts left.}}",
+  "@errorInvalidCodeAttempts": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "errorTooManyRequests": "Too many attempts. Please wait a minute and try again.",
+  "errorAccountDisabled": "This account is disabled. Contact support.",
+  "errorValidation": "Please check the highlighted fields.",
+  "errorPlanLimit": "Your plan's limit is reached. Upgrade to add more.",
+  "errorPasswordIncorrect": "Your current password is incorrect.",
+  "errorEmailNotVerified": "Verify your email address first.",
+  "errorConflict": "This was changed on another device. Refresh and try again.",
+  "errorAlreadyVerified": "Your email is already verified.",
+  "fieldRequired": "This field is required.",
+  "invalidEmail": "Enter a valid email address.",
+  "passwordTooShort": "Use at least 8 characters.",
+  "passwordsDoNotMatch": "Passwords do not match.",
+  "invalidName": "Enter at least 2 characters.",
+  "invalidCode": "Enter the 6-digit code.",
+  "invalidPhone": "Enter a valid phone number.",
+  "welcomeTitle": "Know your real profit",
+  "welcomeBody": "Track stock, sales, orders, customers and expenses — even without internet.",
+  "createAccount": "Create account",
+  "signIn": "Sign in",
+  "haveAccount": "Already have an account? Sign in",
+  "noAccount": "New to MarginMate? Create an account",
+  "registerTitle": "Create your account",
+  "fullNameLabel": "Full name",
+  "emailLabel": "Email",
+  "passwordLabel": "Password",
+  "passwordHint": "At least 8 characters",
+  "phoneLabel": "Phone number",
+  "showPassword": "Show password",
+  "hidePassword": "Hide password",
+  "loginTitle": "Welcome back",
+  "forgotPasswordLink": "Forgot password?",
+  "forgotTitle": "Reset your password",
+  "forgotBody": "Enter your email. We'll send you a 6-digit code.",
+  "sendCode": "Send code",
+  "resetTitle": "Enter the code",
+  "resetBody": "If an account exists for {email}, we sent it a 6-digit code. It expires in 15 minutes.",
+  "@resetBody": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "codeLabel": "6-digit code",
+  "newPasswordLabel": "New password",
+  "confirmPasswordLabel": "Confirm new password",
+  "resetButton": "Set new password",
+  "passwordResetSuccess": "Password changed. Sign in with your new password.",
+  "resendCode": "Send a new code",
+  "codeResent": "A new code is on its way.",
+  "verifyEmailTitle": "Verify your email",
+  "verifyEmailBody": "We sent a 6-digit code to {email}.",
+  "@verifyEmailBody": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "verifyButton": "Verify",
+  "emailVerifiedSuccess": "Email verified.",
+  "verifyBannerText": "Verify your email to protect your account.",
+  "verifyNow": "Verify",
+  "onboardingStep": "Step {current} of {total}",
+  "@onboardingStep": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "businessSetupTitle": "Tell us about your business",
+  "businessSetupBody": "You can change these later in Settings.",
+  "businessNameLabel": "Business name",
+  "businessTypeLabel": "What do you sell?",
+  "countryLabel": "Country",
+  "businessType_CLOTHING": "Clothing",
+  "businessType_COSMETICS": "Cosmetics",
+  "businessType_PERFUME": "Perfume",
+  "businessType_SHOES_BAGS": "Shoes & bags",
+  "businessType_ELECTRONICS": "Electronics",
+  "businessType_RETAIL_SHOP": "Retail shop",
+  "businessType_FOOD": "Food",
+  "businessType_HOME_BUSINESS": "Home business",
+  "businessType_OTHER": "Other",
+  "country_ET": "Ethiopia",
+  "country_KE": "Kenya",
+  "country_UG": "Uganda",
+  "country_TZ": "Tanzania",
+  "country_RW": "Rwanda",
+  "country_NG": "Nigeria",
+  "country_GH": "Ghana",
+  "country_ZA": "South Africa",
+  "country_AE": "United Arab Emirates",
+  "country_SA": "Saudi Arabia",
+  "country_US": "United States",
+  "country_GB": "United Kingdom",
+  "currencyTitle": "Which currency do you use?",
+  "currencyBody": "All your prices, sales and reports will use this currency.",
+  "currencyChangeNote": "If you change it later, past records keep their original currency.",
+  "languageTitle": "Choose your language",
+  "languageBody": "You can change it at any time in More, under Language.",
+  "finishSetup": "Start using MarginMate",
+  "invitationsTitle": "You've been invited",
+  "invitationFrom": "Join {business} as {role}",
+  "@invitationFrom": {
+    "placeholders": {
+      "business": {
+        "type": "String"
+      },
+      "role": {
+        "type": "String"
+      }
+    }
+  },
+  "acceptInvitation": "Join",
+  "invitationAccepted": "You joined {business}.",
+  "@invitationAccepted": {
+    "placeholders": {
+      "business": {
+        "type": "String"
+      }
+    }
+  },
+  "orCreateOwn": "Or set up your own business",
+  "roleOwner": "Owner",
+  "roleManager": "Manager",
+  "roleStaff": "Staff",
+  "navHome": "Home",
+  "navProducts": "Products",
+  "navOrders": "Orders",
+  "navAnalytics": "Analytics",
+  "navMore": "More",
+  "greeting": "Hello, {name}",
+  "@greeting": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "dashboardEmptyTitle": "Your business at a glance",
+  "dashboardEmptyBody": "Sales, profit, expenses and stock will appear here once you add products and record sales.",
+  "featureComingTitle": "{feature} is on its way",
+  "@featureComingTitle": {
+    "placeholders": {
+      "feature": {
+        "type": "String"
+      }
+    }
+  },
+  "featureComingBody": "This part of MarginMate is being built and will arrive in an upcoming update.",
+  "profile": "Profile",
+  "editProfile": "Edit profile",
+  "profileSaved": "Profile saved.",
+  "paymentMethods": "Payment methods",
+  "language": "Language",
+  "changePassword": "Change password",
+  "currentPasswordLabel": "Current password",
+  "passwordChanged": "Password changed. Other devices were signed out.",
+  "signOut": "Sign out",
+  "signOutAll": "Sign out of all devices",
+  "signOutConfirm": "Sign out of MarginMate on this phone?",
+  "signOutAllConfirm": "Sign out everywhere? You'll need to sign in again on every device.",
+  "appVersion": "Version {version}",
+  "@appVersion": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "pendingInvitations": "Invitations",
+  "business": "Business",
+  "account": "Account",
+  "statusOnline": "Online",
+  "statusOffline": "Offline",
+  "offlineBanner": "You're offline. Showing data saved on this phone.",
+  "languageEnglish": "English",
+  "languageAmharic": "አማርኛ",
+  "inactive": "Inactive",
+  "noInvitations": "You have no pending invitations.",
+  "noPaymentMethods": "No payment methods yet.",
+  "offlineActionUnavailable": "This needs an internet connection."
+}

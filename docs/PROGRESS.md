@@ -5,9 +5,10 @@
 | Phase | Status |
 |---|---|
 | 1. Product foundation & architecture | ✅ Complete (open decisions accepted 2026-12-17) |
-| 2. Backend & database | ✅ Complete — awaiting your confirmation to start Phase 3 |
-| 3. Flutter foundation & auth | ⏳ Next |
-| 4–10 | ⏳ Not started |
+| 2. Backend & database | ✅ Complete |
+| 3. Flutter foundation & auth | ✅ Complete — awaiting your confirmation to start Phase 4 (verified by tests; not yet run on a device — see below) |
+| 4. Products & inventory | ⏳ Next |
+| 5–10 | ⏳ Not started |
 
 ## Phase 1 checkpoint (2026-12-17)
 
@@ -60,10 +61,36 @@ OPEN-1 … OPEN-5 and OPEN-7 were **accepted as recommended** on 2026-12-17. OPE
 **Known issues / limitations:**
 - `prisma` 7.10 CLI pulled a vulnerable transitive dev dependency (`effect` < 3.22, ReDoS); fixed with an npm `overrides` entry. Re-check when upgrading Prisma.
 - SMTP email transport is implemented but not tested against a real provider (Phase 10, OPEN-6).
-- Email links point to `APP_LINK_BASE_URL`; the app-side deep-link handling arrives in Phase 3.
+- ~~Email links point to `APP_LINK_BASE_URL`~~ — replaced in Phase 3 by 6-digit codes (no deep links needed).
 - Rate limits use in-memory counters (correct for one server instance; a shared store is needed only if we scale to several instances).
 - The account-deletion purge job (removing data after the grace period) is scheduled for Phase 10 with the other scheduled jobs; the request/cancel flow works now.
 - Amharic email copy needs native-speaker review (RISKS D4).
+
+## Phase 3 checkpoint (2026-12-17)
+
+**Implemented — Android app (`mobile/`, Flutter 3.50 / Dart 3.14):**
+- Foundation: Riverpod providers, go_router with session-driven redirects and a 5-tab shell (each tab keeps its own stack), Material 3 theme from the design tokens, bundled Noto Sans + Noto Sans Ethiopic, English/Amharic (141 strings each, switchable any time, stored on the phone and on the account).
+- Networking: `ApiClient` (Dio) — access token in memory only, refresh token in Android Keystore-backed secure storage, device id header, single-flight refresh with rotation, one retry on 401, offline-aware (an outage never signs the user out), errors normalised to codes and translated (raw server text is never shown).
+- Local database (Drift/SQLite): account cache, businesses, payment methods and the outbox table the sync engine will use (Phase 8).
+- Screens: splash, welcome, register, sign in, forgot password, reset with code, verify email, onboarding (business → currency → language; invitations shown first), home (honest empty state + verify-email banner), Products/Orders/Analytics tabs clearly marked as coming in later phases, More (profile, payment methods, language, invitations, change password, sign out, sign out of all devices, version).
+- Android: application id `com.marginmate.app`, app name, HTTPS-only release network policy (debug allows HTTP to the emulator host only), backups disabled (tokens must not leave the phone), release signing read from an uncommitted `key.properties`.
+
+**Backend changes:**
+- Email verification and password reset now use **6-digit codes** (hashed, 24 h / 15 min, 5 wrong attempts, per-email hourly limit) instead of links — no deep links or web pages needed. `verify-email` now requires sign-in.
+- Staff invitations are accepted in the app: `GET /me/invitations`, `POST /me/invitations/:id/accept` (verified email required). The emailed invite token and `POST /invitations/:token/accept` were removed.
+- Removed the now-unused `APP_BASE_URL` / `APP_LINK_BASE_URL` settings.
+
+**Database changes:** migrations `20261217130000_auth_codes` (`auth_tokens.attempts`), `20261217130100_drop_invite_token` (drops `business_members.invite_token_hash`). On-device: Drift schema v1.
+
+**Tests:** backend 93/93 + lint clean; mobile `flutter analyze` clean, `flutter test` 37 passed (1 contract test skipped without a backend); contract test passed against the real local API. Details: `docs/TEST_PLAN.md` §3–4. New CI workflow `mobile-ci` (generated code up to date, format, analyze, tests).
+
+**Known issues / limitations:**
+- **Not yet run on an emulator or phone.** The development container has no Android SDK, so no APK was built. Widget tests drive the whole app (router, screens, database, repositories) against a fake API, and screens were rendered and inspected at phone size in both languages, but please run `flutter run` (DEV_SETUP_WINDOWS §10) and tell me anything that looks wrong.
+- The onboarding "add your first product" step from the UX design depends on the product catalogue and arrives in **Phase 4**; it is not faked.
+- Payment methods are listed in the app; adding/renaming them in the app comes with Settings in Phase 4/5 (the API already supports it).
+- Amharic strings need native-speaker review (RISKS D4).
+- After signing out, unsent operations stay on the phone so data is never lost; when sync arrives (Phase 8) sign-out will first try to send them and warn if it can't — and a different account on the same phone must not see or send them.
+- Access tokens remain valid for up to 15 minutes after "sign out of all devices" (refresh tokens are revoked immediately) — standard JWT trade-off, documented in ARCHITECTURE.
 
 ## Deferred deliverables (scheduled for later phases)
 `docs/TEST_PLAN.md` (started; completed in Phase 9), `docs/DEPLOYMENT.md` (Phase 10), `docs/PLAY_STORE_LAUNCH.md` (Phase 10), `docs/PAYMENTS_RESEARCH.md` (before Phase 8), `docs/SECURITY_CHECKLIST.md` (Phase 9).

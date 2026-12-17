@@ -50,5 +50,11 @@ export async function setPlan(businessId, planCode) {
 /** Latest email captured by the memory transport for an address. */
 export const lastEmailTo = (to, template) => [...memoryOutbox].reverse().find((m) => m.to === to && (!template || m.template === template));
 
-/** Extracts the token from a link in a captured email. */
-export const tokenFrom = (mail) => new URL(mail.params.link).searchParams.get('token');
+/** The 6-digit code in a captured email. */
+export const codeFrom = (mail) => mail.params.code;
+
+/** Verifies a registered user's email with the code that was emailed to them. */
+export async function verifyEmailOf(session) {
+  const res = await api().post('/api/v1/auth/verify-email').set(auth(session)).send({ code: codeFrom(lastEmailTo(session.email, 'verifyEmail')) });
+  if (res.status !== 204) throw new Error(`verify failed: ${res.status} ${JSON.stringify(res.body)}`);
+}
