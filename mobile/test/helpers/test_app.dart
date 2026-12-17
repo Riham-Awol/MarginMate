@@ -81,6 +81,11 @@ class TestApp {
 
   Future<void> dispose(WidgetTester tester) async {
     await tester.pumpWidget(const SizedBox.shrink());
+    // Let cancelled database watchers finish their clean-up (they use timers, which only run
+    // when fake time moves) before closing the database; otherwise close() waits forever.
+    for (var i = 0; i < 3; i++) {
+      await tester.pump(const Duration(milliseconds: 500));
+    }
     await tester.runAsync(db.close);
   }
 }

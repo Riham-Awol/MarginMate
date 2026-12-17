@@ -940,6 +940,1002 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This needs an internet connection.'**
   String get offlineActionUnavailable;
+
+  /// No description provided for @addProduct.
+  ///
+  /// In en, this message translates to:
+  /// **'Add product'**
+  String get addProduct;
+
+  /// No description provided for @addFirstProduct.
+  ///
+  /// In en, this message translates to:
+  /// **'Add your first product'**
+  String get addFirstProduct;
+
+  /// No description provided for @newProduct.
+  ///
+  /// In en, this message translates to:
+  /// **'New product'**
+  String get newProduct;
+
+  /// No description provided for @editProduct.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit product'**
+  String get editProduct;
+
+  /// No description provided for @deleteProduct.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete product'**
+  String get deleteProduct;
+
+  /// No description provided for @productNameLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Product name'**
+  String get productNameLabel;
+
+  /// No description provided for @descriptionLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Description'**
+  String get descriptionLabel;
+
+  /// No description provided for @categoryLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Category'**
+  String get categoryLabel;
+
+  /// No description provided for @supplierLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Supplier'**
+  String get supplierLabel;
+
+  /// No description provided for @noCategory.
+  ///
+  /// In en, this message translates to:
+  /// **'No category'**
+  String get noCategory;
+
+  /// No description provided for @noSupplier.
+  ///
+  /// In en, this message translates to:
+  /// **'No supplier'**
+  String get noSupplier;
+
+  /// No description provided for @categories.
+  ///
+  /// In en, this message translates to:
+  /// **'Categories'**
+  String get categories;
+
+  /// No description provided for @suppliers.
+  ///
+  /// In en, this message translates to:
+  /// **'Suppliers'**
+  String get suppliers;
+
+  /// No description provided for @purchases.
+  ///
+  /// In en, this message translates to:
+  /// **'Purchases'**
+  String get purchases;
+
+  /// No description provided for @stockValue.
+  ///
+  /// In en, this message translates to:
+  /// **'Stock value'**
+  String get stockValue;
+
+  /// No description provided for @scanBarcode.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan barcode'**
+  String get scanBarcode;
+
+  /// No description provided for @searchProductsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search by name, SKU or barcode'**
+  String get searchProductsHint;
+
+  /// No description provided for @clearSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear search'**
+  String get clearSearch;
+
+  /// No description provided for @filterAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get filterAll;
+
+  /// No description provided for @stockIn.
+  ///
+  /// In en, this message translates to:
+  /// **'In stock'**
+  String get stockIn;
+
+  /// No description provided for @stockLow.
+  ///
+  /// In en, this message translates to:
+  /// **'Low stock'**
+  String get stockLow;
+
+  /// No description provided for @stockOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Out of stock'**
+  String get stockOut;
+
+  /// No description provided for @archivedFilter.
+  ///
+  /// In en, this message translates to:
+  /// **'Archived'**
+  String get archivedFilter;
+
+  /// No description provided for @archivedTag.
+  ///
+  /// In en, this message translates to:
+  /// **'Archived'**
+  String get archivedTag;
+
+  /// No description provided for @allCategories.
+  ///
+  /// In en, this message translates to:
+  /// **'All categories'**
+  String get allCategories;
+
+  /// No description provided for @productUsage.
+  ///
+  /// In en, this message translates to:
+  /// **'{used} of {max} products on your plan'**
+  String productUsage(int used, int max);
+
+  /// No description provided for @noProductsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No products yet'**
+  String get noProductsTitle;
+
+  /// No description provided for @noProductsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Add the things you sell to track stock, costs and profit.'**
+  String get noProductsBody;
+
+  /// No description provided for @noProductsMatch.
+  ///
+  /// In en, this message translates to:
+  /// **'No products match your search or filters.'**
+  String get noProductsMatch;
+
+  /// No description provided for @variantsCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 variant} other{{count} variants}}'**
+  String variantsCount(int count);
+
+  /// No description provided for @productCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{No products} =1{1 product} other{{count} products}}'**
+  String productCount(int count);
+
+  /// No description provided for @archive.
+  ///
+  /// In en, this message translates to:
+  /// **'Archive'**
+  String get archive;
+
+  /// No description provided for @unarchive.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore'**
+  String get unarchive;
+
+  /// No description provided for @delete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get delete;
+
+  /// No description provided for @rename.
+  ///
+  /// In en, this message translates to:
+  /// **'Rename'**
+  String get rename;
+
+  /// No description provided for @archiveProductConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Archive this product? It will be hidden from your list and from sales, but its history is kept.'**
+  String get archiveProductConfirm;
+
+  /// No description provided for @deleteProductConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this product? This cannot be undone.'**
+  String get deleteProductConfirm;
+
+  /// No description provided for @productSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved.'**
+  String get productSaved;
+
+  /// No description provided for @productArchived.
+  ///
+  /// In en, this message translates to:
+  /// **'Product archived.'**
+  String get productArchived;
+
+  /// No description provided for @productRestored.
+  ///
+  /// In en, this message translates to:
+  /// **'Product restored.'**
+  String get productRestored;
+
+  /// No description provided for @productDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Product deleted.'**
+  String get productDeleted;
+
+  /// No description provided for @sellingPrice.
+  ///
+  /// In en, this message translates to:
+  /// **'Selling price'**
+  String get sellingPrice;
+
+  /// No description provided for @purchaseCostLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cost per unit'**
+  String get purchaseCostLabel;
+
+  /// No description provided for @purchaseCostHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'What you pay the supplier for one. Used to work out profit.'**
+  String get purchaseCostHelp;
+
+  /// No description provided for @avgCost.
+  ///
+  /// In en, this message translates to:
+  /// **'Average cost'**
+  String get avgCost;
+
+  /// No description provided for @marginLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Margin'**
+  String get marginLabel;
+
+  /// No description provided for @onHand.
+  ///
+  /// In en, this message translates to:
+  /// **'On hand'**
+  String get onHand;
+
+  /// No description provided for @available.
+  ///
+  /// In en, this message translates to:
+  /// **'Available'**
+  String get available;
+
+  /// No description provided for @reserved.
+  ///
+  /// In en, this message translates to:
+  /// **'Reserved'**
+  String get reserved;
+
+  /// No description provided for @onHandCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} on hand'**
+  String onHandCount(String count);
+
+  /// No description provided for @unitsInStock.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} units in stock'**
+  String unitsInStock(String count);
+
+  /// No description provided for @lowStockThresholdLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Low-stock alert at'**
+  String get lowStockThresholdLabel;
+
+  /// No description provided for @lowStockThresholdHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Warn me when stock falls to this number.'**
+  String get lowStockThresholdHelp;
+
+  /// No description provided for @skuLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'SKU'**
+  String get skuLabel;
+
+  /// No description provided for @barcodeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Barcode'**
+  String get barcodeLabel;
+
+  /// No description provided for @initialStockLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Quantity in stock now'**
+  String get initialStockLabel;
+
+  /// No description provided for @initialStockHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Units you already have. Recorded as opening stock, not as a purchase.'**
+  String get initialStockHelp;
+
+  /// No description provided for @hasVariantsToggle.
+  ///
+  /// In en, this message translates to:
+  /// **'This product has variants (size, colour…)'**
+  String get hasVariantsToggle;
+
+  /// No description provided for @variantsProOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Variants are included in the Pro plan.'**
+  String get variantsProOnly;
+
+  /// No description provided for @variantsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Variants'**
+  String get variantsTitle;
+
+  /// No description provided for @variantLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Variant'**
+  String get variantLabel;
+
+  /// No description provided for @variantNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Variant {number}'**
+  String variantNumber(int number);
+
+  /// No description provided for @variantNameLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Variant name'**
+  String get variantNameLabel;
+
+  /// No description provided for @variantNameHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. Red / M'**
+  String get variantNameHint;
+
+  /// No description provided for @addVariant.
+  ///
+  /// In en, this message translates to:
+  /// **'Add variant'**
+  String get addVariant;
+
+  /// No description provided for @editVariant.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit variant'**
+  String get editVariant;
+
+  /// No description provided for @removeVariant.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove variant'**
+  String get removeVariant;
+
+  /// No description provided for @deleteVariant.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete variant'**
+  String get deleteVariant;
+
+  /// No description provided for @deleteVariantConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this variant? This cannot be undone.'**
+  String get deleteVariantConfirm;
+
+  /// No description provided for @variantDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Variant deleted.'**
+  String get variantDeleted;
+
+  /// No description provided for @defaultVariantTag.
+  ///
+  /// In en, this message translates to:
+  /// **'Main'**
+  String get defaultVariantTag;
+
+  /// No description provided for @editVariantsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'To change prices or codes, open each variant from the product page.'**
+  String get editVariantsHint;
+
+  /// No description provided for @addPhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Add photo'**
+  String get addPhoto;
+
+  /// No description provided for @changePhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Change photo'**
+  String get changePhoto;
+
+  /// No description provided for @removePhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove photo'**
+  String get removePhoto;
+
+  /// No description provided for @takePhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Take photo'**
+  String get takePhoto;
+
+  /// No description provided for @chooseFromGallery.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose from gallery'**
+  String get chooseFromGallery;
+
+  /// No description provided for @invalidAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter an amount like 250 or 249.50.'**
+  String get invalidAmount;
+
+  /// No description provided for @invalidUnitCost.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter an amount with up to 4 decimals.'**
+  String get invalidUnitCost;
+
+  /// No description provided for @invalidQuantity.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a whole number.'**
+  String get invalidQuantity;
+
+  /// No description provided for @invalidProductCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Use letters, numbers and - _ . / only (max 64).'**
+  String get invalidProductCode;
+
+  /// No description provided for @adjustStock.
+  ///
+  /// In en, this message translates to:
+  /// **'Adjust stock'**
+  String get adjustStock;
+
+  /// No description provided for @adjustAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add'**
+  String get adjustAdd;
+
+  /// No description provided for @adjustRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove'**
+  String get adjustRemove;
+
+  /// No description provided for @adjustCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Set count'**
+  String get adjustCount;
+
+  /// No description provided for @quantityLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Quantity'**
+  String get quantityLabel;
+
+  /// No description provided for @countedQuantityLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Counted quantity'**
+  String get countedQuantityLabel;
+
+  /// No description provided for @currentOnHand.
+  ///
+  /// In en, this message translates to:
+  /// **'Now on hand: {count}'**
+  String currentOnHand(String count);
+
+  /// No description provided for @onHandAfter.
+  ///
+  /// In en, this message translates to:
+  /// **'On hand after: {count}'**
+  String onHandAfter(String count);
+
+  /// No description provided for @reasonLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Reason'**
+  String get reasonLabel;
+
+  /// No description provided for @reason_DAMAGED.
+  ///
+  /// In en, this message translates to:
+  /// **'Damaged'**
+  String get reason_DAMAGED;
+
+  /// No description provided for @reason_LOST.
+  ///
+  /// In en, this message translates to:
+  /// **'Lost or stolen'**
+  String get reason_LOST;
+
+  /// No description provided for @reason_COUNT_CORRECTION.
+  ///
+  /// In en, this message translates to:
+  /// **'Count correction'**
+  String get reason_COUNT_CORRECTION;
+
+  /// No description provided for @reason_FOUND.
+  ///
+  /// In en, this message translates to:
+  /// **'Found'**
+  String get reason_FOUND;
+
+  /// No description provided for @reason_OTHER.
+  ///
+  /// In en, this message translates to:
+  /// **'Other'**
+  String get reason_OTHER;
+
+  /// No description provided for @notesLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Notes'**
+  String get notesLabel;
+
+  /// No description provided for @stockAdjusted.
+  ///
+  /// In en, this message translates to:
+  /// **'Stock updated.'**
+  String get stockAdjusted;
+
+  /// No description provided for @stockUnchanged.
+  ///
+  /// In en, this message translates to:
+  /// **'The count matches what was recorded. Nothing changed.'**
+  String get stockUnchanged;
+
+  /// No description provided for @stockHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'Stock history'**
+  String get stockHistory;
+
+  /// No description provided for @noMovements.
+  ///
+  /// In en, this message translates to:
+  /// **'No stock changes yet.'**
+  String get noMovements;
+
+  /// No description provided for @byName.
+  ///
+  /// In en, this message translates to:
+  /// **'by {name}'**
+  String byName(String name);
+
+  /// No description provided for @loadMore.
+  ///
+  /// In en, this message translates to:
+  /// **'Load more'**
+  String get loadMore;
+
+  /// No description provided for @movement_INITIAL.
+  ///
+  /// In en, this message translates to:
+  /// **'Opening stock'**
+  String get movement_INITIAL;
+
+  /// No description provided for @movement_PURCHASE.
+  ///
+  /// In en, this message translates to:
+  /// **'Purchase'**
+  String get movement_PURCHASE;
+
+  /// No description provided for @movement_SALE.
+  ///
+  /// In en, this message translates to:
+  /// **'Sale'**
+  String get movement_SALE;
+
+  /// No description provided for @movement_RETURN.
+  ///
+  /// In en, this message translates to:
+  /// **'Return'**
+  String get movement_RETURN;
+
+  /// No description provided for @movement_ADJUSTMENT.
+  ///
+  /// In en, this message translates to:
+  /// **'Adjustment'**
+  String get movement_ADJUSTMENT;
+
+  /// No description provided for @movement_TRANSFER.
+  ///
+  /// In en, this message translates to:
+  /// **'Transfer'**
+  String get movement_TRANSFER;
+
+  /// No description provided for @recordPurchase.
+  ///
+  /// In en, this message translates to:
+  /// **'Record purchase'**
+  String get recordPurchase;
+
+  /// No description provided for @itemsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Items'**
+  String get itemsTitle;
+
+  /// No description provided for @addItem.
+  ///
+  /// In en, this message translates to:
+  /// **'Add item'**
+  String get addItem;
+
+  /// No description provided for @removeItem.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove item'**
+  String get removeItem;
+
+  /// No description provided for @unitCostLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cost per unit'**
+  String get unitCostLabel;
+
+  /// No description provided for @lineTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'Line total'**
+  String get lineTotal;
+
+  /// No description provided for @totalCost.
+  ///
+  /// In en, this message translates to:
+  /// **'Total cost'**
+  String get totalCost;
+
+  /// No description provided for @paidNowLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Amount paid now'**
+  String get paidNowLabel;
+
+  /// No description provided for @paidNowHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Money paid to the supplier. Leave empty if you will pay later.'**
+  String get paidNowHelp;
+
+  /// No description provided for @paymentMethodLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid with'**
+  String get paymentMethodLabel;
+
+  /// No description provided for @referenceLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Reference'**
+  String get referenceLabel;
+
+  /// No description provided for @purchaseNeedsItems.
+  ///
+  /// In en, this message translates to:
+  /// **'Add at least one item.'**
+  String get purchaseNeedsItems;
+
+  /// No description provided for @paidMoreThanTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'The amount paid is more than the total cost.'**
+  String get paidMoreThanTotal;
+
+  /// No description provided for @purchaseSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Purchase {poNumber} saved. Stock updated.'**
+  String purchaseSaved(String poNumber);
+
+  /// No description provided for @noPurchases.
+  ///
+  /// In en, this message translates to:
+  /// **'No purchases yet'**
+  String get noPurchases;
+
+  /// No description provided for @noPurchasesBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Record stock you buy from suppliers to keep your costs and profit accurate.'**
+  String get noPurchasesBody;
+
+  /// No description provided for @balanceDue.
+  ///
+  /// In en, this message translates to:
+  /// **'Still to pay'**
+  String get balanceDue;
+
+  /// No description provided for @amountPaid.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid'**
+  String get amountPaid;
+
+  /// No description provided for @stockValueAtCost.
+  ///
+  /// In en, this message translates to:
+  /// **'Value of stock on hand at average cost'**
+  String get stockValueAtCost;
+
+  /// No description provided for @stockValueExplain.
+  ///
+  /// In en, this message translates to:
+  /// **'Calculated from your purchase costs. Items with stock below zero are not counted until they are corrected.'**
+  String get stockValueExplain;
+
+  /// No description provided for @negativeStockNote.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 item has stock below zero. Count it and adjust the stock.} other{{count} items have stock below zero. Count them and adjust the stock.}}'**
+  String negativeStockNote(int count);
+
+  /// No description provided for @missingCostNote.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 item in stock has no cost yet, so its value is zero.} other{{count} items in stock have no cost yet, so their value is zero.}}'**
+  String missingCostNote(int count);
+
+  /// No description provided for @addCategory.
+  ///
+  /// In en, this message translates to:
+  /// **'Add category'**
+  String get addCategory;
+
+  /// No description provided for @categoryNameLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Category name'**
+  String get categoryNameLabel;
+
+  /// No description provided for @noCategories.
+  ///
+  /// In en, this message translates to:
+  /// **'No categories yet'**
+  String get noCategories;
+
+  /// No description provided for @noCategoriesBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Group products, for example \"Dresses\" or \"Shoes\".'**
+  String get noCategoriesBody;
+
+  /// No description provided for @deleteCategoryConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this category? Its products will have no category.'**
+  String get deleteCategoryConfirm;
+
+  /// No description provided for @addSupplier.
+  ///
+  /// In en, this message translates to:
+  /// **'Add supplier'**
+  String get addSupplier;
+
+  /// No description provided for @editSupplier.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit supplier'**
+  String get editSupplier;
+
+  /// No description provided for @supplierNameLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Supplier name'**
+  String get supplierNameLabel;
+
+  /// No description provided for @addressLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Address'**
+  String get addressLabel;
+
+  /// No description provided for @noSuppliers.
+  ///
+  /// In en, this message translates to:
+  /// **'No suppliers yet'**
+  String get noSuppliers;
+
+  /// No description provided for @noSuppliersBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Save the people and shops you buy from.'**
+  String get noSuppliersBody;
+
+  /// No description provided for @deleteSupplierConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this supplier? Past purchases keep their name.'**
+  String get deleteSupplierConfirm;
+
+  /// No description provided for @scanTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan a barcode'**
+  String get scanTitle;
+
+  /// No description provided for @enterCodeManually.
+  ///
+  /// In en, this message translates to:
+  /// **'Or type the code'**
+  String get enterCodeManually;
+
+  /// No description provided for @codeInputLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Barcode or SKU'**
+  String get codeInputLabel;
+
+  /// No description provided for @find.
+  ///
+  /// In en, this message translates to:
+  /// **'Find'**
+  String get find;
+
+  /// No description provided for @useCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Use'**
+  String get useCode;
+
+  /// No description provided for @cameraUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'The camera isn\'t available. Allow camera access in Settings, or type the code below.'**
+  String get cameraUnavailable;
+
+  /// No description provided for @productNotFoundForCode.
+  ///
+  /// In en, this message translates to:
+  /// **'No product has the code {code}.'**
+  String productNotFoundForCode(String code);
+
+  /// No description provided for @addWithCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Add product'**
+  String get addWithCode;
+
+  /// No description provided for @errorNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'This no longer exists. It may have been deleted.'**
+  String get errorNotFound;
+
+  /// No description provided for @errorForbidden.
+  ///
+  /// In en, this message translates to:
+  /// **'You don\'t have permission to do that.'**
+  String get errorForbidden;
+
+  /// No description provided for @errorDuplicateSku.
+  ///
+  /// In en, this message translates to:
+  /// **'Another product already uses this SKU.'**
+  String get errorDuplicateSku;
+
+  /// No description provided for @errorDuplicateBarcode.
+  ///
+  /// In en, this message translates to:
+  /// **'Another product already uses this barcode.'**
+  String get errorDuplicateBarcode;
+
+  /// No description provided for @errorDuplicateName.
+  ///
+  /// In en, this message translates to:
+  /// **'That name is already used.'**
+  String get errorDuplicateName;
+
+  /// No description provided for @errorHasHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'This has sales, purchases or stock history, so it can\'t be deleted. Archive it instead.'**
+  String get errorHasHistory;
+
+  /// No description provided for @errorInsufficientStock.
+  ///
+  /// In en, this message translates to:
+  /// **'There is not enough stock for that.'**
+  String get errorInsufficientStock;
+
+  /// No description provided for @errorTryAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'The server is busy. Please try again.'**
+  String get errorTryAgain;
+
+  /// No description provided for @errorUnsupportedFile.
+  ///
+  /// In en, this message translates to:
+  /// **'Use a JPG, PNG or WebP photo.'**
+  String get errorUnsupportedFile;
+
+  /// No description provided for @errorFileTooLarge.
+  ///
+  /// In en, this message translates to:
+  /// **'That photo is too large (5 MB at most).'**
+  String get errorFileTooLarge;
+
+  /// No description provided for @errorFeatureNotInPlan.
+  ///
+  /// In en, this message translates to:
+  /// **'This feature isn\'t included in your plan.'**
+  String get errorFeatureNotInPlan;
+
+  /// No description provided for @errorRuleViolation.
+  ///
+  /// In en, this message translates to:
+  /// **'That isn\'t allowed here. Check the values and try again.'**
+  String get errorRuleViolation;
+
+  /// No description provided for @errorAlreadySaved.
+  ///
+  /// In en, this message translates to:
+  /// **'This was already saved. Pull down to refresh.'**
+  String get errorAlreadySaved;
+
+  /// No description provided for @lowStockTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Low stock'**
+  String get lowStockTitle;
+
+  /// No description provided for @seeAll.
+  ///
+  /// In en, this message translates to:
+  /// **'See all'**
+  String get seeAll;
+
+  /// No description provided for @allStockedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Stock levels look good'**
+  String get allStockedTitle;
 }
 
 class _AppLocalizationsDelegate

@@ -209,5 +209,265 @@
   "inactive": "Inactive",
   "noInvitations": "You have no pending invitations.",
   "noPaymentMethods": "No payment methods yet.",
-  "offlineActionUnavailable": "This needs an internet connection."
+  "offlineActionUnavailable": "This needs an internet connection.",
+  "addProduct": "Add product",
+  "addFirstProduct": "Add your first product",
+  "newProduct": "New product",
+  "editProduct": "Edit product",
+  "deleteProduct": "Delete product",
+  "productNameLabel": "Product name",
+  "descriptionLabel": "Description",
+  "categoryLabel": "Category",
+  "supplierLabel": "Supplier",
+  "noCategory": "No category",
+  "noSupplier": "No supplier",
+  "categories": "Categories",
+  "suppliers": "Suppliers",
+  "purchases": "Purchases",
+  "stockValue": "Stock value",
+  "scanBarcode": "Scan barcode",
+  "searchProductsHint": "Search by name, SKU or barcode",
+  "clearSearch": "Clear search",
+  "filterAll": "All",
+  "stockIn": "In stock",
+  "stockLow": "Low stock",
+  "stockOut": "Out of stock",
+  "archivedFilter": "Archived",
+  "archivedTag": "Archived",
+  "allCategories": "All categories",
+  "productUsage": "{used} of {max} products on your plan",
+  "@productUsage": {
+    "placeholders": {
+      "used": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "noProductsTitle": "No products yet",
+  "noProductsBody": "Add the things you sell to track stock, costs and profit.",
+  "noProductsMatch": "No products match your search or filters.",
+  "variantsCount": "{count, plural, =1{1 variant} other{{count} variants}}",
+  "@variantsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "productCount": "{count, plural, =0{No products} =1{1 product} other{{count} products}}",
+  "@productCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "archive": "Archive",
+  "unarchive": "Restore",
+  "delete": "Delete",
+  "rename": "Rename",
+  "archiveProductConfirm": "Archive this product? It will be hidden from your list and from sales, but its history is kept.",
+  "deleteProductConfirm": "Delete this product? This cannot be undone.",
+  "productSaved": "Saved.",
+  "productArchived": "Product archived.",
+  "productRestored": "Product restored.",
+  "productDeleted": "Product deleted.",
+  "sellingPrice": "Selling price",
+  "purchaseCostLabel": "Cost per unit",
+  "purchaseCostHelp": "What you pay the supplier for one. Used to work out profit.",
+  "avgCost": "Average cost",
+  "marginLabel": "Margin",
+  "onHand": "On hand",
+  "available": "Available",
+  "reserved": "Reserved",
+  "onHandCount": "{count} on hand",
+  "@onHandCount": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "unitsInStock": "{count} units in stock",
+  "@unitsInStock": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "lowStockThresholdLabel": "Low-stock alert at",
+  "lowStockThresholdHelp": "Warn me when stock falls to this number.",
+  "skuLabel": "SKU",
+  "barcodeLabel": "Barcode",
+  "initialStockLabel": "Quantity in stock now",
+  "initialStockHelp": "Units you already have. Recorded as opening stock, not as a purchase.",
+  "hasVariantsToggle": "This product has variants (size, colour…)",
+  "variantsProOnly": "Variants are included in the Pro plan.",
+  "variantsTitle": "Variants",
+  "variantLabel": "Variant",
+  "variantNumber": "Variant {number}",
+  "@variantNumber": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "variantNameLabel": "Variant name",
+  "variantNameHint": "e.g. Red / M",
+  "addVariant": "Add variant",
+  "editVariant": "Edit variant",
+  "removeVariant": "Remove variant",
+  "deleteVariant": "Delete variant",
+  "deleteVariantConfirm": "Delete this variant? This cannot be undone.",
+  "variantDeleted": "Variant deleted.",
+  "defaultVariantTag": "Main",
+  "editVariantsHint": "To change prices or codes, open each variant from the product page.",
+  "addPhoto": "Add photo",
+  "changePhoto": "Change photo",
+  "removePhoto": "Remove photo",
+  "takePhoto": "Take photo",
+  "chooseFromGallery": "Choose from gallery",
+  "invalidAmount": "Enter an amount like 250 or 249.50.",
+  "invalidUnitCost": "Enter an amount with up to 4 decimals.",
+  "invalidQuantity": "Enter a whole number.",
+  "invalidProductCode": "Use letters, numbers and - _ . / only (max 64).",
+  "adjustStock": "Adjust stock",
+  "adjustAdd": "Add",
+  "adjustRemove": "Remove",
+  "adjustCount": "Set count",
+  "quantityLabel": "Quantity",
+  "countedQuantityLabel": "Counted quantity",
+  "currentOnHand": "Now on hand: {count}",
+  "@currentOnHand": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "onHandAfter": "On hand after: {count}",
+  "@onHandAfter": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "reasonLabel": "Reason",
+  "reason_DAMAGED": "Damaged",
+  "reason_LOST": "Lost or stolen",
+  "reason_COUNT_CORRECTION": "Count correction",
+  "reason_FOUND": "Found",
+  "reason_OTHER": "Other",
+  "notesLabel": "Notes",
+  "stockAdjusted": "Stock updated.",
+  "stockUnchanged": "The count matches what was recorded. Nothing changed.",
+  "stockHistory": "Stock history",
+  "noMovements": "No stock changes yet.",
+  "byName": "by {name}",
+  "@byName": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "loadMore": "Load more",
+  "movement_INITIAL": "Opening stock",
+  "movement_PURCHASE": "Purchase",
+  "movement_SALE": "Sale",
+  "movement_RETURN": "Return",
+  "movement_ADJUSTMENT": "Adjustment",
+  "movement_TRANSFER": "Transfer",
+  "recordPurchase": "Record purchase",
+  "itemsTitle": "Items",
+  "addItem": "Add item",
+  "removeItem": "Remove item",
+  "unitCostLabel": "Cost per unit",
+  "lineTotal": "Line total",
+  "totalCost": "Total cost",
+  "paidNowLabel": "Amount paid now",
+  "paidNowHelp": "Money paid to the supplier. Leave empty if you will pay later.",
+  "paymentMethodLabel": "Paid with",
+  "referenceLabel": "Reference",
+  "purchaseNeedsItems": "Add at least one item.",
+  "paidMoreThanTotal": "The amount paid is more than the total cost.",
+  "purchaseSaved": "Purchase {poNumber} saved. Stock updated.",
+  "@purchaseSaved": {
+    "placeholders": {
+      "poNumber": {
+        "type": "String"
+      }
+    }
+  },
+  "noPurchases": "No purchases yet",
+  "noPurchasesBody": "Record stock you buy from suppliers to keep your costs and profit accurate.",
+  "balanceDue": "Still to pay",
+  "amountPaid": "Paid",
+  "stockValueAtCost": "Value of stock on hand at average cost",
+  "stockValueExplain": "Calculated from your purchase costs. Items with stock below zero are not counted until they are corrected.",
+  "negativeStockNote": "{count, plural, =1{1 item has stock below zero. Count it and adjust the stock.} other{{count} items have stock below zero. Count them and adjust the stock.}}",
+  "@negativeStockNote": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "missingCostNote": "{count, plural, =1{1 item in stock has no cost yet, so its value is zero.} other{{count} items in stock have no cost yet, so their value is zero.}}",
+  "@missingCostNote": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "addCategory": "Add category",
+  "categoryNameLabel": "Category name",
+  "noCategories": "No categories yet",
+  "noCategoriesBody": "Group products, for example \"Dresses\" or \"Shoes\".",
+  "deleteCategoryConfirm": "Delete this category? Its products will have no category.",
+  "addSupplier": "Add supplier",
+  "editSupplier": "Edit supplier",
+  "supplierNameLabel": "Supplier name",
+  "addressLabel": "Address",
+  "noSuppliers": "No suppliers yet",
+  "noSuppliersBody": "Save the people and shops you buy from.",
+  "deleteSupplierConfirm": "Delete this supplier? Past purchases keep their name.",
+  "scanTitle": "Scan a barcode",
+  "enterCodeManually": "Or type the code",
+  "codeInputLabel": "Barcode or SKU",
+  "find": "Find",
+  "useCode": "Use",
+  "cameraUnavailable": "The camera isn't available. Allow camera access in Settings, or type the code below.",
+  "productNotFoundForCode": "No product has the code {code}.",
+  "@productNotFoundForCode": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "addWithCode": "Add product",
+  "errorNotFound": "This no longer exists. It may have been deleted.",
+  "errorForbidden": "You don't have permission to do that.",
+  "errorDuplicateSku": "Another product already uses this SKU.",
+  "errorDuplicateBarcode": "Another product already uses this barcode.",
+  "errorDuplicateName": "That name is already used.",
+  "errorHasHistory": "This has sales, purchases or stock history, so it can't be deleted. Archive it instead.",
+  "errorInsufficientStock": "There is not enough stock for that.",
+  "errorTryAgain": "The server is busy. Please try again.",
+  "errorUnsupportedFile": "Use a JPG, PNG or WebP photo.",
+  "errorFileTooLarge": "That photo is too large (5 MB at most).",
+  "errorFeatureNotInPlan": "This feature isn't included in your plan.",
+  "errorRuleViolation": "That isn't allowed here. Check the values and try again.",
+  "errorAlreadySaved": "This was already saved. Pull down to refresh.",
+  "lowStockTitle": "Low stock",
+  "seeAll": "See all",
+  "allStockedTitle": "Stock levels look good"
 }

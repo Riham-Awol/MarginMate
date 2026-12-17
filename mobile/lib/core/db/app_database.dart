@@ -46,6 +46,51 @@ class PaymentMethods extends Table {
   Set<Column<Object>> get primaryKey => {id};
 }
 
+/// Products of a business, cached so the catalogue can be browsed and searched offline.
+/// The full server representation is kept in [json]; the other columns exist for filtering.
+@DataClassName('CachedProduct')
+class CachedProducts extends Table {
+  TextColumn get id => text()();
+  TextColumn get businessId => text().references(Businesses, #id, onDelete: KeyAction.cascade)();
+  TextColumn get name => text()();
+
+  /// Lower-cased name, SKUs and barcodes, for search.
+  TextColumn get searchText => text()();
+  TextColumn get categoryId => text().nullable()();
+
+  /// IN | LOW | OUT
+  TextColumn get stockStatus => text()();
+  BoolColumn get isArchived => boolean()();
+  TextColumn get json => text()();
+  DateTimeColumn get syncedAt => dateTime()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+}
+
+@DataClassName('CachedCategory')
+class CachedCategories extends Table {
+  TextColumn get id => text()();
+  TextColumn get businessId => text().references(Businesses, #id, onDelete: KeyAction.cascade)();
+  TextColumn get name => text()();
+  IntColumn get sortOrder => integer()();
+  TextColumn get json => text()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+}
+
+@DataClassName('CachedSupplier')
+class CachedSuppliers extends Table {
+  TextColumn get id => text()();
+  TextColumn get businessId => text().references(Businesses, #id, onDelete: KeyAction.cascade)();
+  TextColumn get name => text()();
+  TextColumn get json => text()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+}
+
 /// Operations recorded on the device and not yet confirmed by the server (docs/ARCHITECTURE.md §6.2).
 /// Phase 3 creates the queue; Phase 7 adds the sync engine that drains it.
 class OutboxOperations extends Table {
@@ -62,15 +107,24 @@ class OutboxOperations extends Table {
   DateTimeColumn get createdAt => dateTime()();
 }
 
-@DriftDatabase(tables: [KeyValues, Businesses, PaymentMethods, OutboxOperations])
+@DriftDatabase(tables: [KeyValues, Businesses, PaymentMethods, OutboxOperations, CachedProducts, CachedCategories, CachedSuppliers])
 class AppDatabase extends _$AppDatabase {
   AppDatabase([QueryExecutor? executor]) : super(executor ?? driftDatabase(name: 'marginmate'));
 
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => 2;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
+        onCreate: (m) => m.createAll(),
+        onUpgrade: (m, from, to) async {
+          if (from < 2) {
+            // Phase 4: catalogue cache.
+            await m.createTable(cachedProducts);
+            await m.createTable(cachedCategories);
+            await m.createTable(cachedSuppliers);
+          }
+        },
         beforeOpen: (details) async {
           await customStatement('PRAGMA foreign_keys = ON');
         },
@@ -113,6 +167,8 @@ class AppDatabase extends _$AppDatabase {
         ),
       );
 
+  Stream<CachedBusiness?> watchBusiness(String id) => (select(businesses)..where((t) => t.id.equals(id))).watchSingleOrNull();
+
   Future<List<CachedBusiness>> allBusinesses() => (select(businesses)..orderBy([(t) => OrderingTerm.asc(t.name)])).get();
 
   // ── Payment methods ──
@@ -137,6 +193,83 @@ class AppDatabase extends _$AppDatabase {
   Stream<List<PaymentMethod>> watchPaymentMethods(String businessId) => (select(paymentMethods)
         ..where((t) => t.businessId.equals(businessId))
         ..orderBy([(t) => OrderingTerm.asc(t.sortOrder)]))
+      .watch();
+
+  // ── Catalogue cache ──
+  CachedProductsCompanion _productRow(String businessId, Map<String, dynamic> p) {
+    final variants = (p['variants'] as List<dynamic>).cast<Map<String, dynamic>>();
+    final search = [
+      p['name'],
+      for (final v in variants) ...[v['name'], v['sku'], v['barcode']],
+    ].whereType<String>().join(' ').toLowerCase();
+    return CachedProductsCompanion.insert(
+      id: p['id'] as String,
+      businessId: businessId,
+      name: p['name'] as String,
+      searchText: search,
+      categoryId: Value(p['categoryId'] as String?),
+      stockStatus: (p['stock'] as Map<String, dynamic>)['status'] as String,
+      isArchived: p['isArchived'] as bool? ?? false,
+      json: jsonEncode(p),
+      syncedAt: DateTime.now(),
+    );
+  }
+
+  /// Replaces every cached product of a business (after a full download).
+  Future<void> replaceProducts(String businessId, List<Map<String, dynamic>> list) => transaction(() async {
+        await (delete(cachedProducts)..where((t) => t.businessId.equals(businessId))).go();
+        await batch((b) => b.insertAll(cachedProducts, [for (final p in list) _productRow(businessId, p)]));
+      });
+
+  Future<void> upsertProduct(String businessId, Map<String, dynamic> p) => into(cachedProducts).insertOnConflictUpdate(_productRow(businessId, p));
+
+  Future<void> removeProduct(String id) => (delete(cachedProducts)..where((t) => t.id.equals(id))).go();
+
+  /// Cached products matching the filters, sorted by name. [search] matches name, SKU or barcode.
+  Stream<List<CachedProduct>> watchProducts(String businessId, {String search = '', String? status, String? categoryId, bool archived = false}) {
+    final q = select(cachedProducts)
+      ..where((t) => t.businessId.equals(businessId) & t.isArchived.equals(archived))
+      ..orderBy([(t) => OrderingTerm.asc(t.name.collate(Collate.noCase))]);
+    final words = search.toLowerCase().split(RegExp(r'\s+')).where((w) => w.isNotEmpty);
+    for (final w in words) {
+      q.where((t) => t.searchText.contains(w));
+    }
+    if (status != null) q.where((t) => t.stockStatus.equals(status));
+    if (categoryId != null) q.where((t) => t.categoryId.equals(categoryId));
+    return q.watch();
+  }
+
+  Stream<CachedProduct?> watchProduct(String id) => (select(cachedProducts)..where((t) => t.id.equals(id))).watchSingleOrNull();
+
+  Future<void> replaceCategories(String businessId, List<Map<String, dynamic>> list) => transaction(() async {
+        await (delete(cachedCategories)..where((t) => t.businessId.equals(businessId))).go();
+        await batch((b) => b.insertAll(cachedCategories, [
+              for (final c in list)
+                CachedCategoriesCompanion.insert(
+                  id: c['id'] as String,
+                  businessId: businessId,
+                  name: c['name'] as String,
+                  sortOrder: (c['sortOrder'] as num? ?? 0).toInt(),
+                  json: jsonEncode(c),
+                ),
+            ]));
+      });
+
+  Stream<List<CachedCategory>> watchCategories(String businessId) => (select(cachedCategories)
+        ..where((t) => t.businessId.equals(businessId))
+        ..orderBy([(t) => OrderingTerm.asc(t.sortOrder), (t) => OrderingTerm.asc(t.name.collate(Collate.noCase))]))
+      .watch();
+
+  Future<void> replaceSuppliers(String businessId, List<Map<String, dynamic>> list) => transaction(() async {
+        await (delete(cachedSuppliers)..where((t) => t.businessId.equals(businessId))).go();
+        await batch((b) => b.insertAll(cachedSuppliers, [
+              for (final s in list) CachedSuppliersCompanion.insert(id: s['id'] as String, businessId: businessId, name: s['name'] as String, json: jsonEncode(s)),
+            ]));
+      });
+
+  Stream<List<CachedSupplier>> watchSuppliers(String businessId) => (select(cachedSuppliers)
+        ..where((t) => t.businessId.equals(businessId))
+        ..orderBy([(t) => OrderingTerm.asc(t.name.collate(Collate.noCase))]))
       .watch();
 
   // ── Outbox ──
@@ -167,6 +300,9 @@ class AppDatabase extends _$AppDatabase {
   /// Operations not yet synced are kept unless [includeOutbox] is true.
   /// Phone-level settings (keys starting with `app.`, e.g. the language) are kept.
   Future<void> clearAccountData({bool includeOutbox = false}) => transaction(() async {
+        await delete(cachedProducts).go();
+        await delete(cachedCategories).go();
+        await delete(cachedSuppliers).go();
         await delete(paymentMethods).go();
         await delete(businesses).go();
         await (delete(keyValues)..where((t) => t.key.like('app.%').not())).go();

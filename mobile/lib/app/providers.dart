@@ -6,6 +6,7 @@ import '../core/db/app_database.dart';
 import '../core/network/api_client.dart';
 import '../features/auth/data/auth_repository.dart';
 import '../features/business/data/business_repository.dart';
+import '../features/products/data/catalog_repository.dart';
 
 /// Core singletons. Tests override these with in-memory versions.
 final databaseProvider = Provider<AppDatabase>((ref) {
@@ -28,3 +29,5 @@ final apiClientProvider = Provider<ApiClient>(
 final authRepositoryProvider = Provider<AuthRepository>((ref) => AuthRepository(ref.watch(apiClientProvider), ref.watch(databaseProvider)));
 
 final businessRepositoryProvider = Provider<BusinessRepository>((ref) => BusinessRepository(ref.watch(apiClientProvider), ref.watch(databaseProvider)));
+
+final catalogRepositoryProvider = Provider<CatalogRepository>((ref) => CatalogRepository(ref.watch(apiClientProvider), ref.watch(databaseProvider)));

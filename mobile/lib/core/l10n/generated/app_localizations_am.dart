@@ -461,4 +461,534 @@ class AppLocalizationsAm extends AppLocalizations {
 
   @override
   String get offlineActionUnavailable => 'ይህ የኢንተርኔት ግንኙነት ይፈልጋል።';
+
+  @override
+  String get addProduct => 'ምርት ጨምር';
+
+  @override
+  String get addFirstProduct => 'የመጀመሪያ ምርትዎን ይጨምሩ';
+
+  @override
+  String get newProduct => 'አዲስ ምርት';
+
+  @override
+  String get editProduct => 'ምርት አስተካክል';
+
+  @override
+  String get deleteProduct => 'ምርት ሰርዝ';
+
+  @override
+  String get productNameLabel => 'የምርት ስም';
+
+  @override
+  String get descriptionLabel => 'መግለጫ';
+
+  @override
+  String get categoryLabel => 'ምድብ';
+
+  @override
+  String get supplierLabel => 'አቅራቢ';
+
+  @override
+  String get noCategory => 'ምድብ የለም';
+
+  @override
+  String get noSupplier => 'አቅራቢ የለም';
+
+  @override
+  String get categories => 'ምድቦች';
+
+  @override
+  String get suppliers => 'አቅራቢዎች';
+
+  @override
+  String get purchases => 'ግዢዎች';
+
+  @override
+  String get stockValue => 'የክምችት ዋጋ';
+
+  @override
+  String get scanBarcode => 'ባርኮድ ስካን አድርግ';
+
+  @override
+  String get searchProductsHint => 'በስም፣ በSKU ወይም በባርኮድ ይፈልጉ';
+
+  @override
+  String get clearSearch => 'ፍለጋውን አጽዳ';
+
+  @override
+  String get filterAll => 'ሁሉም';
+
+  @override
+  String get stockIn => 'በክምችት አለ';
+
+  @override
+  String get stockLow => 'ክምችት ዝቅተኛ';
+
+  @override
+  String get stockOut => 'ክምችት አልቋል';
+
+  @override
+  String get archivedFilter => 'በማህደር የተቀመጡ';
+
+  @override
+  String get archivedTag => 'በማህደር';
+
+  @override
+  String get allCategories => 'ሁሉም ምድቦች';
+
+  @override
+  String productUsage(int used, int max) {
+    return 'በዕቅድዎ ከ$max ምርቶች $used ተጠቅመዋል';
+  }
+
+  @override
+  String get noProductsTitle => 'እስካሁን ምርት የለም';
+
+  @override
+  String get noProductsBody => 'ክምችትን፣ ወጪንና ትርፍን ለመከታተል የሚሸጡትን ዕቃዎች ይጨምሩ።';
+
+  @override
+  String get noProductsMatch => 'ከፍለጋዎ ወይም ከማጣሪያዎ ጋር የሚዛመድ ምርት የለም።';
+
+  @override
+  String variantsCount(int count) {
+    return '$count ዓይነቶች';
+  }
+
+  @override
+  String productCount(int count) {
+    return '$count ምርቶች';
+  }
+
+  @override
+  String get archive => 'በማህደር አስቀምጥ';
+
+  @override
+  String get unarchive => 'መልስ';
+
+  @override
+  String get delete => 'ሰርዝ';
+
+  @override
+  String get rename => 'ስም ቀይር';
+
+  @override
+  String get archiveProductConfirm =>
+      'ይህን ምርት በማህደር ያስቀምጡ? ከዝርዝርዎና ከሽያጭ ይደበቃል፤ ታሪኩ ግን ይቀመጣል።';
+
+  @override
+  String get deleteProductConfirm => 'ይህን ምርት ይሰርዙ? ይህ ሊመለስ አይችልም።';
+
+  @override
+  String get productSaved => 'ተቀምጧል።';
+
+  @override
+  String get productArchived => 'ምርቱ በማህደር ተቀምጧል።';
+
+  @override
+  String get productRestored => 'ምርቱ ተመልሷል።';
+
+  @override
+  String get productDeleted => 'ምርቱ ተሰርዟል።';
+
+  @override
+  String get sellingPrice => 'የመሸጫ ዋጋ';
+
+  @override
+  String get purchaseCostLabel => 'የአንድ ዕቃ ወጪ';
+
+  @override
+  String get purchaseCostHelp => 'ለአንዱ ለአቅራቢው የሚከፍሉት። ትርፍን ለማስላት ያገለግላል።';
+
+  @override
+  String get avgCost => 'አማካይ ወጪ';
+
+  @override
+  String get marginLabel => 'የትርፍ ህዳግ';
+
+  @override
+  String get onHand => 'በእጅ ያለ';
+
+  @override
+  String get available => 'የሚገኝ';
+
+  @override
+  String get reserved => 'የተያዘ';
+
+  @override
+  String onHandCount(String count) {
+    return '$count በእጅ';
+  }
+
+  @override
+  String unitsInStock(String count) {
+    return '$count ዕቃዎች በክምችት';
+  }
+
+  @override
+  String get lowStockThresholdLabel => 'ዝቅተኛ ክምችት ማሳወቂያ በ';
+
+  @override
+  String get lowStockThresholdHelp => 'ክምችት ወደዚህ ቁጥር ሲወርድ አሳውቀኝ።';
+
+  @override
+  String get skuLabel => 'SKU';
+
+  @override
+  String get barcodeLabel => 'ባርኮድ';
+
+  @override
+  String get initialStockLabel => 'አሁን በክምችት ያለ ብዛት';
+
+  @override
+  String get initialStockHelp =>
+      'አስቀድመው ያሉዎት ዕቃዎች። እንደ መነሻ ክምችት ይመዘገባል እንጂ እንደ ግዢ አይደለም።';
+
+  @override
+  String get hasVariantsToggle => 'ይህ ምርት ዓይነቶች አሉት (መጠን፣ ቀለም…)';
+
+  @override
+  String get variantsProOnly => 'ዓይነቶች በፕሮ ዕቅድ ውስጥ ይካተታሉ።';
+
+  @override
+  String get variantsTitle => 'ዓይነቶች';
+
+  @override
+  String get variantLabel => 'ዓይነት';
+
+  @override
+  String variantNumber(int number) {
+    return 'ዓይነት $number';
+  }
+
+  @override
+  String get variantNameLabel => 'የዓይነቱ ስም';
+
+  @override
+  String get variantNameHint => 'ለምሳሌ ቀይ / M';
+
+  @override
+  String get addVariant => 'ዓይነት ጨምር';
+
+  @override
+  String get editVariant => 'ዓይነት አስተካክል';
+
+  @override
+  String get removeVariant => 'ዓይነት አስወግድ';
+
+  @override
+  String get deleteVariant => 'ዓይነት ሰርዝ';
+
+  @override
+  String get deleteVariantConfirm => 'ይህን ዓይነት ይሰርዙ? ይህ ሊመለስ አይችልም።';
+
+  @override
+  String get variantDeleted => 'ዓይነቱ ተሰርዟል።';
+
+  @override
+  String get defaultVariantTag => 'ዋና';
+
+  @override
+  String get editVariantsHint => 'ዋጋ ወይም ኮድ ለመቀየር እያንዳንዱን ዓይነት ከምርቱ ገጽ ይክፈቱ።';
+
+  @override
+  String get addPhoto => 'ፎቶ ጨምር';
+
+  @override
+  String get changePhoto => 'ፎቶ ቀይር';
+
+  @override
+  String get removePhoto => 'ፎቶ አስወግድ';
+
+  @override
+  String get takePhoto => 'ፎቶ አንሳ';
+
+  @override
+  String get chooseFromGallery => 'ከጋለሪ ምረጥ';
+
+  @override
+  String get invalidAmount => 'እንደ 250 ወይም 249.50 ያለ መጠን ያስገቡ።';
+
+  @override
+  String get invalidUnitCost => 'እስከ 4 የአስርዮሽ ቦታ ያለው መጠን ያስገቡ።';
+
+  @override
+  String get invalidQuantity => 'ሙሉ ቁጥር ያስገቡ።';
+
+  @override
+  String get invalidProductCode => 'ፊደላት፣ ቁጥሮችና - _ . / ብቻ ይጠቀሙ (እስከ 64)።';
+
+  @override
+  String get adjustStock => 'ክምችት አስተካክል';
+
+  @override
+  String get adjustAdd => 'ጨምር';
+
+  @override
+  String get adjustRemove => 'ቀንስ';
+
+  @override
+  String get adjustCount => 'ቆጠራ';
+
+  @override
+  String get quantityLabel => 'ብዛት';
+
+  @override
+  String get countedQuantityLabel => 'የተቆጠረ ብዛት';
+
+  @override
+  String currentOnHand(String count) {
+    return 'አሁን በእጅ: $count';
+  }
+
+  @override
+  String onHandAfter(String count) {
+    return 'ከዚህ በኋላ በእጅ: $count';
+  }
+
+  @override
+  String get reasonLabel => 'ምክንያት';
+
+  @override
+  String get reason_DAMAGED => 'የተበላሸ';
+
+  @override
+  String get reason_LOST => 'የጠፋ ወይም የተሰረቀ';
+
+  @override
+  String get reason_COUNT_CORRECTION => 'የቆጠራ እርማት';
+
+  @override
+  String get reason_FOUND => 'የተገኘ';
+
+  @override
+  String get reason_OTHER => 'ሌላ';
+
+  @override
+  String get notesLabel => 'ማስታወሻ';
+
+  @override
+  String get stockAdjusted => 'ክምችቱ ተዘምኗል።';
+
+  @override
+  String get stockUnchanged => 'ቆጠራው ከተመዘገበው ጋር ይዛመዳል። ምንም አልተቀየረም።';
+
+  @override
+  String get stockHistory => 'የክምችት ታሪክ';
+
+  @override
+  String get noMovements => 'እስካሁን የክምችት ለውጥ የለም።';
+
+  @override
+  String byName(String name) {
+    return 'በ$name';
+  }
+
+  @override
+  String get loadMore => 'ተጨማሪ ጫን';
+
+  @override
+  String get movement_INITIAL => 'መነሻ ክምችት';
+
+  @override
+  String get movement_PURCHASE => 'ግዢ';
+
+  @override
+  String get movement_SALE => 'ሽያጭ';
+
+  @override
+  String get movement_RETURN => 'ተመላሽ';
+
+  @override
+  String get movement_ADJUSTMENT => 'ማስተካከያ';
+
+  @override
+  String get movement_TRANSFER => 'ዝውውር';
+
+  @override
+  String get recordPurchase => 'ግዢ መዝግብ';
+
+  @override
+  String get itemsTitle => 'ዕቃዎች';
+
+  @override
+  String get addItem => 'ዕቃ ጨምር';
+
+  @override
+  String get removeItem => 'ዕቃ አስወግድ';
+
+  @override
+  String get unitCostLabel => 'የአንዱ ወጪ';
+
+  @override
+  String get lineTotal => 'ድምር';
+
+  @override
+  String get totalCost => 'ጠቅላላ ወጪ';
+
+  @override
+  String get paidNowLabel => 'አሁን የተከፈለ';
+
+  @override
+  String get paidNowHelp => 'ለአቅራቢው የተከፈለ ገንዘብ። በኋላ የሚከፍሉ ከሆነ ባዶ ይተዉት።';
+
+  @override
+  String get paymentMethodLabel => 'የተከፈለበት';
+
+  @override
+  String get referenceLabel => 'ማጣቀሻ';
+
+  @override
+  String get purchaseNeedsItems => 'ቢያንስ አንድ ዕቃ ይጨምሩ።';
+
+  @override
+  String get paidMoreThanTotal => 'የተከፈለው መጠን ከጠቅላላ ወጪው ይበልጣል።';
+
+  @override
+  String purchaseSaved(String poNumber) {
+    return 'ግዢ $poNumber ተቀምጧል። ክምችቱ ተዘምኗል።';
+  }
+
+  @override
+  String get noPurchases => 'እስካሁን ግዢ የለም';
+
+  @override
+  String get noPurchasesBody =>
+      'ወጪዎና ትርፍዎ ትክክል እንዲሆን ከአቅራቢዎች የሚገዙትን ክምችት ይመዝግቡ።';
+
+  @override
+  String get balanceDue => 'ቀሪ ክፍያ';
+
+  @override
+  String get amountPaid => 'የተከፈለ';
+
+  @override
+  String get stockValueAtCost => 'በእጅ ያለ ክምችት ዋጋ በአማካይ ወጪ';
+
+  @override
+  String get stockValueExplain =>
+      'ከግዢ ወጪዎችዎ ይሰላል። ከዜሮ በታች ክምችት ያላቸው ዕቃዎች እስኪስተካከሉ አይቆጠሩም።';
+
+  @override
+  String negativeStockNote(int count) {
+    return '$count ዕቃዎች ከዜሮ በታች ክምችት አላቸው። ቆጥረው ክምችቱን ያስተካክሉ።';
+  }
+
+  @override
+  String missingCostNote(int count) {
+    return '$count ዕቃዎች እስካሁን ወጪ የላቸውም፤ ዋጋቸው ዜሮ ነው።';
+  }
+
+  @override
+  String get addCategory => 'ምድብ ጨምር';
+
+  @override
+  String get categoryNameLabel => 'የምድብ ስም';
+
+  @override
+  String get noCategories => 'እስካሁን ምድብ የለም';
+
+  @override
+  String get noCategoriesBody => 'ምርቶችን ይመድቡ፤ ለምሳሌ \"ቀሚሶች\" ወይም \"ጫማዎች\"።';
+
+  @override
+  String get deleteCategoryConfirm => 'ይህን ምድብ ይሰርዙ? ምርቶቹ ምድብ አይኖራቸውም።';
+
+  @override
+  String get addSupplier => 'አቅራቢ ጨምር';
+
+  @override
+  String get editSupplier => 'አቅራቢ አስተካክል';
+
+  @override
+  String get supplierNameLabel => 'የአቅራቢው ስም';
+
+  @override
+  String get addressLabel => 'አድራሻ';
+
+  @override
+  String get noSuppliers => 'እስካሁን አቅራቢ የለም';
+
+  @override
+  String get noSuppliersBody => 'የሚገዙባቸውን ሰዎችና ሱቆች ያስቀምጡ።';
+
+  @override
+  String get deleteSupplierConfirm => 'ይህን አቅራቢ ይሰርዙ? ያለፉ ግዢዎች ስሙን ይይዛሉ።';
+
+  @override
+  String get scanTitle => 'ባርኮድ ስካን ያድርጉ';
+
+  @override
+  String get enterCodeManually => 'ወይም ኮዱን ይጻፉ';
+
+  @override
+  String get codeInputLabel => 'ባርኮድ ወይም SKU';
+
+  @override
+  String get find => 'ፈልግ';
+
+  @override
+  String get useCode => 'ተጠቀም';
+
+  @override
+  String get cameraUnavailable =>
+      'ካሜራው አይገኝም። በቅንብሮች ውስጥ የካሜራ ፈቃድ ይስጡ ወይም ኮዱን ከታች ይጻፉ።';
+
+  @override
+  String productNotFoundForCode(String code) {
+    return '$code ኮድ ያለው ምርት የለም።';
+  }
+
+  @override
+  String get addWithCode => 'ምርት ጨምር';
+
+  @override
+  String get errorNotFound => 'ይህ ከእንግዲህ የለም። ተሰርዞ ሊሆን ይችላል።';
+
+  @override
+  String get errorForbidden => 'ይህን ለማድረግ ፈቃድ የለዎትም።';
+
+  @override
+  String get errorDuplicateSku => 'ሌላ ምርት ይህን SKU አስቀድሞ ይጠቀማል።';
+
+  @override
+  String get errorDuplicateBarcode => 'ሌላ ምርት ይህን ባርኮድ አስቀድሞ ይጠቀማል።';
+
+  @override
+  String get errorDuplicateName => 'ያ ስም አስቀድሞ ጥቅም ላይ ውሏል።';
+
+  @override
+  String get errorHasHistory =>
+      'ይህ የሽያጭ፣ የግዢ ወይም የክምችት ታሪክ ስላለው ሊሰረዝ አይችልም። በምትኩ በማህደር ያስቀምጡት።';
+
+  @override
+  String get errorInsufficientStock => 'ለዚያ በቂ ክምችት የለም።';
+
+  @override
+  String get errorTryAgain => 'አገልጋዩ ተጨናንቋል። እባክዎ እንደገና ይሞክሩ።';
+
+  @override
+  String get errorUnsupportedFile => 'JPG፣ PNG ወይም WebP ፎቶ ይጠቀሙ።';
+
+  @override
+  String get errorFileTooLarge => 'ፎቶው በጣም ትልቅ ነው (ቢበዛ 5 MB)።';
+
+  @override
+  String get errorFeatureNotInPlan => 'ይህ ባህሪ በዕቅድዎ ውስጥ አልተካተተም።';
+
+  @override
+  String get errorRuleViolation => 'ይህ እዚህ አይፈቀድም። እሴቶቹን አረጋግጠው እንደገና ይሞክሩ።';
+
+  @override
+  String get errorAlreadySaved => 'ይህ አስቀድሞ ተቀምጧል። ለማደስ ወደ ታች ይጎትቱ።';
+
+  @override
+  String get lowStockTitle => 'ዝቅተኛ ክምችት';
+
+  @override
+  String get seeAll => 'ሁሉንም እይ';
+
+  @override
+  String get allStockedTitle => 'የክምችት መጠን ጥሩ ነው';
 }

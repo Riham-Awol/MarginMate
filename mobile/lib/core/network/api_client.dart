@@ -123,6 +123,37 @@ class ApiClient {
         ),
       );
 
+  /// GET a list endpoint and also return `meta.nextCursor` (null on the last page).
+  Future<(List<dynamic>, String?)> getPage(String path, {Map<String, dynamic>? query}) async {
+    try {
+      final res = await dio.get<dynamic>(path, queryParameters: query);
+      final body = res.data as Map<String, dynamic>;
+      final meta = body['meta'];
+      return (body['data'] as List<dynamic>, meta is Map<String, dynamic> ? meta['nextCursor'] as String? : null);
+    } on DioException catch (e) {
+      throw ApiException.fromDio(e);
+    }
+  }
+
+  /// POST raw bytes (file upload) with the given content type.
+  Future<T> postBytes<T>(String path, List<int> bytes, {required String contentType}) => _send<T>(
+        () => dio.post<dynamic>(
+          path,
+          data: Stream.fromIterable([bytes]),
+          options: Options(contentType: contentType, headers: {Headers.contentLengthHeader: bytes.length}),
+        ),
+      );
+
+  /// GET a binary response (e.g. a product image).
+  Future<List<int>> getBytes(String path) async {
+    try {
+      final res = await dio.get<List<int>>(path, options: Options(responseType: ResponseType.bytes));
+      return res.data ?? const [];
+    } on DioException catch (e) {
+      throw ApiException.fromDio(e);
+    }
+  }
+
   Future<T> patch<T>(String path, {Object? body}) => _send<T>(() => dio.patch<dynamic>(path, data: body));
 
   Future<T> delete<T>(String path, {Object? body}) => _send<T>(() => dio.delete<dynamic>(path, data: body));

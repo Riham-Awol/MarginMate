@@ -18,6 +18,15 @@ import '../../features/more/more_screen.dart';
 import '../../features/more/payment_methods_screen.dart';
 import '../../features/more/profile_screen.dart';
 import '../../features/onboarding/presentation/onboarding_screen.dart';
+import '../../features/products/presentation/adjust_stock_screen.dart';
+import '../../features/products/presentation/catalog_settings_screens.dart';
+import '../../features/products/presentation/inventory_screens.dart';
+import '../../features/products/presentation/product_detail_screen.dart';
+import '../../features/products/presentation/product_form_screen.dart';
+import '../../features/products/presentation/products_screen.dart';
+import '../../features/products/presentation/purchase_form_screen.dart';
+import '../../features/products/presentation/scan_screen.dart';
+import '../../features/products/presentation/variant_form_screen.dart';
 import '../../features/shell/app_shell.dart';
 import '../../shared/widgets/feature_in_progress.dart';
 import '../l10n/generated/app_localizations.dart';
@@ -76,10 +85,64 @@ final routerProvider = Provider<GoRouter>((ref) {
           StatefulShellBranch(
             routes: [GoRoute(path: '/home', builder: (_, _) => const DashboardScreen())],
           ),
-          // Products, orders and analytics arrive in Phases 4–7; the tabs say so plainly.
           StatefulShellBranch(
-            routes: [GoRoute(path: '/products', builder: (_, _) => inProgress((l) => l.navProducts, Icons.inventory_2_outlined))],
+            routes: [
+              GoRoute(
+                path: '/products',
+                builder: (_, _) => const ProductsScreen(),
+                routes: [
+                  // Forms and full-screen tools cover the bottom navigation.
+                  GoRoute(
+                    path: 'new',
+                    parentNavigatorKey: _rootKey,
+                    builder: (_, s) => ProductFormScreen(initialBarcode: s.uri.queryParameters['barcode']),
+                  ),
+                  GoRoute(
+                    path: 'scan',
+                    parentNavigatorKey: _rootKey,
+                    builder: (_, s) => ScanScreen(pickOnly: s.uri.queryParameters['pick'] == '1'),
+                  ),
+                  GoRoute(path: 'categories', builder: (_, _) => const CategoriesScreen()),
+                  GoRoute(path: 'suppliers', builder: (_, _) => const SuppliersScreen()),
+                  GoRoute(path: 'stock-value', builder: (_, _) => const StockValueScreen()),
+                  GoRoute(
+                    path: 'purchases',
+                    builder: (_, _) => const PurchasesScreen(),
+                    routes: [
+                      GoRoute(
+                        path: 'new',
+                        parentNavigatorKey: _rootKey,
+                        builder: (_, s) => PurchaseFormScreen(productId: s.uri.queryParameters['product']),
+                      ),
+                    ],
+                  ),
+                  GoRoute(
+                    path: ':id',
+                    builder: (_, s) => ProductDetailScreen(productId: s.pathParameters['id']!),
+                    routes: [
+                      GoRoute(path: 'edit', parentNavigatorKey: _rootKey, builder: (_, s) => ProductFormScreen(productId: s.pathParameters['id'])),
+                      GoRoute(
+                        path: 'adjust',
+                        parentNavigatorKey: _rootKey,
+                        builder: (_, s) => AdjustStockScreen(productId: s.pathParameters['id']!, variantId: s.uri.queryParameters['variant']),
+                      ),
+                      GoRoute(
+                        path: 'history/:variantId',
+                        builder: (_, s) => StockHistoryScreen(productId: s.pathParameters['id']!, variantId: s.pathParameters['variantId']!),
+                      ),
+                      GoRoute(path: 'variants/new', parentNavigatorKey: _rootKey, builder: (_, s) => VariantFormScreen(productId: s.pathParameters['id']!)),
+                      GoRoute(
+                        path: 'variants/:variantId/edit',
+                        parentNavigatorKey: _rootKey,
+                        builder: (_, s) => VariantFormScreen(productId: s.pathParameters['id']!, variantId: s.pathParameters['variantId']),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ],
           ),
+          // Orders and analytics arrive in Phases 5–6; the tabs say so plainly.
           StatefulShellBranch(
             routes: [GoRoute(path: '/orders', builder: (_, _) => inProgress((l) => l.navOrders, Icons.receipt_long_outlined))],
           ),
