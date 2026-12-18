@@ -218,7 +218,8 @@ class AppDatabase extends _$AppDatabase {
   /// Replaces every cached product of a business (after a full download).
   Future<void> replaceProducts(String businessId, List<Map<String, dynamic>> list) => transaction(() async {
         await (delete(cachedProducts)..where((t) => t.businessId.equals(businessId))).go();
-        await batch((b) => b.insertAll(cachedProducts, [for (final p in list) _productRow(businessId, p)]));
+        // Upsert: a product can appear twice if it was archived or restored between page downloads.
+        await batch((b) => b.insertAllOnConflictUpdate(cachedProducts, [for (final p in list) _productRow(businessId, p)]));
       });
 
   Future<void> upsertProduct(String businessId, Map<String, dynamic> p) => into(cachedProducts).insertOnConflictUpdate(_productRow(businessId, p));

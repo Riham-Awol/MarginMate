@@ -50,9 +50,19 @@ class _VariantFormScreenState extends ConsumerState<VariantFormScreen> with Asyn
     final l = AppLocalizations.of(context);
     final business = ref.watch(activeBusinessProvider);
     final product = ref.watch(productProvider(widget.productId)).value;
-    if (business == null || product == null) return Scaffold(appBar: AppBar(), body: const Center(child: CircularProgressIndicator()));
+    if (business == null || product == null) {
+      return Scaffold(
+        appBar: AppBar(),
+        body: const Center(child: CircularProgressIndicator()),
+      );
+    }
     final variant = _isEdit ? product.variantById(widget.variantId!) : null;
-    if (_isEdit && variant == null) return Scaffold(appBar: AppBar(), body: Center(child: Text(l.errorNotFound)));
+    if (_isEdit && variant == null) {
+      return Scaffold(
+        appBar: AppBar(),
+        body: Center(child: Text(l.errorNotFound)),
+      );
+    }
     final draft = _draft ??= VariantDraft(id: variant?.id ?? const Uuid().v4(), from: variant);
     final showCost = ref.watch(permissionsProvider).contains('costs.read');
     final repo = ref.read(catalogRepositoryProvider);
@@ -94,7 +104,11 @@ class _VariantFormScreenState extends ConsumerState<VariantFormScreen> with Asyn
                 },
                 itemBuilder: (_) => [
                   PopupMenuItem(value: variant.isArchived ? 'unarchive' : 'archive', child: Text(variant.isArchived ? l.unarchive : l.archive)),
-                  if (!variant.isDefault) PopupMenuItem(value: 'delete', child: Text(l.deleteVariant, style: const TextStyle(color: AppColors.red700))),
+                  if (!variant.isDefault)
+                    PopupMenuItem(
+                      value: 'delete',
+                      child: Text(l.deleteVariant, style: const TextStyle(color: AppColors.red700)),
+                    ),
                 ],
               ),
           ],
@@ -107,7 +121,10 @@ class _VariantFormScreenState extends ConsumerState<VariantFormScreen> with Asyn
               children: [
                 Text(product.name, style: Theme.of(context).textTheme.titleMedium),
                 const SizedBox(height: Space.lg),
-                if (error != null) ...[MessageBanner(key: const Key('variantForm.error'), message: error!, tone: BannerTone.error), const SizedBox(height: Space.lg)],
+                if (error != null) ...[
+                  MessageBanner(key: const Key('variantForm.error'), message: error!, tone: BannerTone.error),
+                  const SizedBox(height: Space.lg),
+                ],
                 VariantFields(
                   draft: draft,
                   currency: business.baseCurrency,
@@ -127,4 +144,3 @@ class _VariantFormScreenState extends ConsumerState<VariantFormScreen> with Asyn
     );
   }
 }
-

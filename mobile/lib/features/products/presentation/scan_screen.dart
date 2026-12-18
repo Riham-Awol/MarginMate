@@ -15,7 +15,10 @@ import '../../business/application/business_context.dart';
 /// where there is no camera.
 typedef ScannerViewBuilder = Widget Function(BuildContext context, void Function(String code) onCode);
 
-final scannerViewProvider = Provider<ScannerViewBuilder>((ref) => (context, onCode) => _CameraView(onCode: onCode));
+final scannerViewProvider = Provider<ScannerViewBuilder>(
+  (ref) =>
+      (context, onCode) => _CameraView(onCode: onCode),
+);
 
 class _CameraView extends StatefulWidget {
   const _CameraView({required this.onCode});
@@ -49,7 +52,11 @@ class _CameraViewState extends State<_CameraView> {
         color: AppColors.navy,
         alignment: Alignment.center,
         padding: const EdgeInsets.all(Space.xl),
-        child: Text(l.cameraUnavailable, textAlign: TextAlign.center, style: const TextStyle(color: Colors.white)),
+        child: Text(
+          l.cameraUnavailable,
+          textAlign: TextAlign.center,
+          style: const TextStyle(color: Colors.white),
+        ),
       ),
     );
   }

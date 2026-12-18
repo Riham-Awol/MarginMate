@@ -23,7 +23,15 @@ import 'product_widgets.dart';
 final _activePaymentMethodsProvider = StreamProvider.autoDispose<List<PaymentMethod>>((ref) {
   final business = ref.watch(activeBusinessProvider);
   if (business == null) return Stream.value(const []);
-  return ref.watch(businessRepositoryProvider).watchPaymentMethods(business.id).map((l) => [for (final m in l) if (m.isActive) m]);
+  return ref
+      .watch(businessRepositoryProvider)
+      .watchPaymentMethods(business.id)
+      .map(
+        (l) => [
+          for (final m in l)
+            if (m.isActive) m,
+        ],
+      );
 });
 
 class _Line {
@@ -103,11 +111,7 @@ class _PurchaseFormScreenState extends ConsumerState<PurchaseFormScreen> with As
   Fixed get _total => _lines.fold(Fixed.zero, (sum, line) => sum + (line.total ?? Fixed.zero));
 
   Future<void> _pickItem() async {
-    final picked = await showModalBottomSheet<(Product, Variant)>(
-      context: context,
-      isScrollControlled: true,
-      builder: (_) => const _ItemPicker(),
-    );
+    final picked = await showModalBottomSheet<(Product, Variant)>(context: context, isScrollControlled: true, builder: (_) => const _ItemPicker());
     if (picked != null) _add(picked.$1, picked.$2);
   }
 
@@ -125,25 +129,27 @@ class _PurchaseFormScreenState extends ConsumerState<PurchaseFormScreen> with As
     }
     Purchase? saved;
     final ok = await run(() async {
-      saved = await ref.read(catalogRepositoryProvider).createPurchase(
-        businessId,
-        {
-          'id': _purchaseId,
-          'supplierId': ?_supplierId,
-          if (_notes.text.trim().isNotEmpty) 'notes': _notes.text.trim(),
-          'items': [
-            for (final line in _lines)
-              {'variantId': line.variant.id, 'quantity': int.parse(line.quantity.text.trim()), 'unitCost': normalizeAmountInput(line.unitCost.text, decimals: 4)},
-          ],
-          if (paid != null && !Fixed.parse(paid).isZero)
-            'payment': {
-              'amount': paid,
-              'paymentMethodId': _paymentMethodId,
-              if (_reference.text.trim().isNotEmpty) 'reference': _reference.text.trim(),
+      saved = await ref
+          .read(catalogRepositoryProvider)
+          .createPurchase(
+            businessId,
+            {
+              'id': _purchaseId,
+              'supplierId': ?_supplierId,
+              if (_notes.text.trim().isNotEmpty) 'notes': _notes.text.trim(),
+              'items': [
+                for (final line in _lines)
+                  {
+                    'variantId': line.variant.id,
+                    'quantity': int.parse(line.quantity.text.trim()),
+                    'unitCost': normalizeAmountInput(line.unitCost.text, decimals: 4),
+                  },
+              ],
+              if (paid != null && !Fixed.parse(paid).isZero)
+                'payment': {'amount': paid, 'paymentMethodId': _paymentMethodId, if (_reference.text.trim().isNotEmpty) 'reference': _reference.text.trim()},
             },
-        },
-        productIds: {for (final line in _lines) line.product.id},
-      );
+            productIds: {for (final line in _lines) line.product.id},
+          );
     });
     if (ok && mounted) {
       showSnack(context, l.purchaseSaved(saved!.poNumber));
@@ -186,7 +192,10 @@ class _PurchaseFormScreenState extends ConsumerState<PurchaseFormScreen> with As
             child: ListView(
               padding: const EdgeInsets.fromLTRB(Space.lg, Space.sm, Space.lg, Space.xxl),
               children: [
-                if (error != null) ...[MessageBanner(key: const Key('purchase.error'), message: error!, tone: BannerTone.error), const SizedBox(height: Space.lg)],
+                if (error != null) ...[
+                  MessageBanner(key: const Key('purchase.error'), message: error!, tone: BannerTone.error),
+                  const SizedBox(height: Space.lg),
+                ],
                 Text(l.supplierLabel, style: theme.textTheme.labelLarge),
                 const SizedBox(height: 6),
                 DropdownButtonFormField<String?>(
@@ -195,7 +204,11 @@ class _PurchaseFormScreenState extends ConsumerState<PurchaseFormScreen> with As
                   isExpanded: true,
                   items: [
                     DropdownMenuItem<String?>(value: null, child: Text(l.noSupplier)),
-                    for (final s in suppliers) DropdownMenuItem<String?>(value: s.id, child: Text(s.name, overflow: TextOverflow.ellipsis)),
+                    for (final s in suppliers)
+                      DropdownMenuItem<String?>(
+                        value: s.id,
+                        child: Text(s.name, overflow: TextOverflow.ellipsis),
+                      ),
                   ],
                   onChanged: (id) => setState(() => _supplierId = id),
                 ),
@@ -213,11 +226,7 @@ class _PurchaseFormScreenState extends ConsumerState<PurchaseFormScreen> with As
                           Row(
                             children: [
                               Expanded(child: Text(variantDisplayName(line.product, line.variant), style: theme.textTheme.titleSmall)),
-                              IconButton(
-                                tooltip: l.removeItem,
-                                icon: const Icon(Icons.close),
-                                onPressed: () => setState(() => _lines.removeAt(i).dispose()),
-                              ),
+                              IconButton(tooltip: l.removeItem, icon: const Icon(Icons.close), onPressed: () => setState(() => _lines.removeAt(i).dispose())),
                             ],
                           ),
                           Row(
@@ -367,4 +376,3 @@ class _ItemPickerState extends ConsumerState<_ItemPicker> {
 final _pickerProductsProvider = StreamProvider.autoDispose.family<List<Product>, (String, String)>(
   (ref, key) => ref.watch(catalogRepositoryProvider).watchProducts(key.$1, ProductQuery(search: key.$2)),
 );
-

@@ -28,7 +28,12 @@ final lowStockProductsProvider = StreamProvider.autoDispose<List<Product>>((ref)
   return ref
       .watch(catalogRepositoryProvider)
       .watchProducts(business.id, const ProductQuery())
-      .map((all) => [for (final p in all) if (p.stock.status != StockStatus.inStock) p]);
+      .map(
+        (all) => [
+          for (final p in all)
+            if (p.stock.status != StockStatus.inStock) p,
+        ],
+      );
 });
 
 /// Whether the business has any cached product (active or archived), to choose between the
@@ -44,9 +49,7 @@ final hasAnyProductProvider = StreamProvider.autoDispose<bool>((ref) {
   });
 });
 
-final productProvider = StreamProvider.autoDispose.family<Product?, String>(
-  (ref, id) => ref.watch(catalogRepositoryProvider).watchProduct(id),
-);
+final productProvider = StreamProvider.autoDispose.family<Product?, String>((ref, id) => ref.watch(catalogRepositoryProvider).watchProduct(id));
 
 final categoriesProvider = StreamProvider.autoDispose<List<Category>>((ref) {
   final business = ref.watch(activeBusinessProvider);

@@ -28,10 +28,7 @@ class CatalogRepository {
     for (final archived in ['false', 'true']) {
       String? cursor;
       do {
-        final (items, next) = await _api.getPage(
-          '${_b(businessId)}/products',
-          query: {'archived': archived, 'limit': 100, 'cursor': ?cursor},
-        );
+        final (items, next) = await _api.getPage('${_b(businessId)}/products', query: {'archived': archived, 'limit': 100, 'cursor': ?cursor});
         all.addAll(items.cast<Map<String, dynamic>>());
         cursor = next;
       } while (cursor != null);
@@ -66,10 +63,8 @@ class CatalogRepository {
   Future<Product> updateProduct(String businessId, String productId, Map<String, dynamic> body) async =>
       _store(businessId, await _api.patch<Map<String, dynamic>>('${_b(businessId)}/products/$productId', body: body));
 
-  Future<Product> setArchived(String businessId, String productId, {required bool archived}) async => _store(
-    businessId,
-    await _api.post<Map<String, dynamic>>('${_b(businessId)}/products/$productId/${archived ? 'archive' : 'unarchive'}'),
-  );
+  Future<Product> setArchived(String businessId, String productId, {required bool archived}) async =>
+      _store(businessId, await _api.post<Map<String, dynamic>>('${_b(businessId)}/products/$productId/${archived ? 'archive' : 'unarchive'}'));
 
   Future<void> deleteProduct(String businessId, String productId) async {
     await _api.delete<dynamic>('${_b(businessId)}/products/$productId');
@@ -119,9 +114,8 @@ class CatalogRepository {
     await _db.replaceCategories(businessId, list.cast<Map<String, dynamic>>());
   }
 
-  Stream<List<Category>> watchCategories(String businessId) => _db
-      .watchCategories(businessId)
-      .map((rows) => [for (final r in rows) Category.fromJson(jsonDecode(r.json) as Map<String, dynamic>)]);
+  Stream<List<Category>> watchCategories(String businessId) =>
+      _db.watchCategories(businessId).map((rows) => [for (final r in rows) Category.fromJson(jsonDecode(r.json) as Map<String, dynamic>)]);
 
   Future<void> createCategory(String businessId, {required String id, required String name}) async {
     await _api.post<dynamic>('${_b(businessId)}/categories', body: {'id': id, 'name': name}, idempotencyKey: id);
@@ -147,9 +141,8 @@ class CatalogRepository {
     await _db.replaceSuppliers(businessId, list.cast<Map<String, dynamic>>());
   }
 
-  Stream<List<Supplier>> watchSuppliers(String businessId) => _db
-      .watchSuppliers(businessId)
-      .map((rows) => [for (final r in rows) Supplier.fromJson(jsonDecode(r.json) as Map<String, dynamic>)]);
+  Stream<List<Supplier>> watchSuppliers(String businessId) =>
+      _db.watchSuppliers(businessId).map((rows) => [for (final r in rows) Supplier.fromJson(jsonDecode(r.json) as Map<String, dynamic>)]);
 
   Future<void> saveSupplier(String businessId, {Supplier? existing, required String id, required Map<String, dynamic> fields}) async {
     if (existing == null) {

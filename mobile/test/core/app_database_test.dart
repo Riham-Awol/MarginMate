@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:marginmate/core/db/app_database.dart';
 
 import '../helpers/fake_api.dart';
+import '../helpers/fake_catalog.dart';
 
 void main() {
   late AppDatabase db;
@@ -68,5 +69,60 @@ void main() {
     expect(await db.readValue('app.locale'), 'am');
     expect(await db.allBusinesses(), isEmpty);
     expect(await db.pendingOperations('b1'), hasLength(1));
+  });
+
+  group('catalogue cache', () {
+    setUp(() => db.upsertBusiness(businessJson(id: bizId), role: 'OWNER'));
+
+    Map<String, dynamic> p(String id, String name, {int onHand = 5, String? sku, String? barcode, bool archived = false, String? categoryId}) => productJson(
+      id: id,
+      name: name,
+      archived: archived,
+      categoryId: categoryId,
+      variants: [variantJson(id: '$id-v', productId: id, onHand: onHand, sku: sku, barcode: barcode)],
+    );
+
+    test('search matches name, SKU or barcode; filters by status, category and archived', () async {
+      await db.replaceProducts(bizId, [
+        p('a', 'Red dress', sku: 'RD-1', categoryId: 'c1'),
+        p('b', 'Blue dress', onHand: 0),
+        p('c', 'Bag', barcode: '4006381333931'),
+        p('d', 'Old scarf', archived: true),
+      ]);
+      Future<List<String>> names({String search = '', String? status, String? categoryId, bool archived = false}) async =>
+          (await db.watchProducts(bizId, search: search, status: status, categoryId: categoryId, archived: archived).first).map((r) => r.name).toList();
+
+      expect(await names(), ['Bag', 'Blue dress', 'Red dress'], reason: 'sorted by name, archived hidden');
+      expect(await names(search: 'DRESS red'), ['Red dress'], reason: 'every word must match');
+      expect(await names(search: 'rd-1'), ['Red dress']);
+      expect(await names(search: '4006381333931'), ['Bag']);
+      expect(await names(status: 'OUT'), ['Blue dress']);
+      expect(await names(categoryId: 'c1'), ['Red dress']);
+      expect(await names(archived: true), ['Old scarf']);
+    });
+
+    test('a product listed twice in one download (archived between pages) is stored once', () async {
+      await db.replaceProducts(bizId, [p('a', 'Dress'), p('a', 'Dress', archived: true)]);
+      final rows = await db.watchProducts(bizId, archived: true).first;
+      expect(rows.single.id, 'a');
+      expect(await db.watchProducts(bizId).first, isEmpty);
+    });
+
+    test('replace removes products deleted on the server; sign-out clears the catalogue', () async {
+      await db.replaceProducts(bizId, [p('a', 'A'), p('b', 'B')]);
+      await db.replaceProducts(bizId, [p('b', 'B')]);
+      expect((await db.watchProducts(bizId).first).map((r) => r.id), ['b']);
+
+      await db.replaceCategories(bizId, [
+        {'id': 'c1', 'name': 'Shoes', 'sortOrder': 0, 'productCount': 0, 'version': 1},
+      ]);
+      await db.replaceSuppliers(bizId, [
+        {'id': 's1', 'name': 'Merkato wholesale', 'version': 1},
+      ]);
+      await db.clearAccountData();
+      expect(await db.watchProducts(bizId).first, isEmpty);
+      expect(await db.watchCategories(bizId).first, isEmpty);
+      expect(await db.watchSuppliers(bizId).first, isEmpty);
+    });
   });
 }

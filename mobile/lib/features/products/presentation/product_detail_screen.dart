@@ -61,8 +61,14 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
     if (business == null) return const SizedBox.shrink();
 
     return product.when(
-      loading: () => Scaffold(appBar: AppBar(), body: const Center(child: CircularProgressIndicator())),
-      error: (e, _) => Scaffold(appBar: AppBar(), body: Center(child: Text(errorMessage(l, e)))),
+      loading: () => Scaffold(
+        appBar: AppBar(),
+        body: const Center(child: CircularProgressIndicator()),
+      ),
+      error: (e, _) => Scaffold(
+        appBar: AppBar(),
+        body: Center(child: Text(errorMessage(l, e))),
+      ),
       data: (p) {
         if (p == null) {
           return Scaffold(
@@ -103,18 +109,19 @@ class _ProductDetailScreenState extends ConsumerState<ProductDetailScreen> {
                         }, l.productRestored);
                       case 'delete':
                         if (await confirmDialog(context, message: l.deleteProductConfirm, confirmLabel: l.delete, destructive: true)) {
-                          await _act(() async {
-                            await repo.deleteProduct(business.id, p.id);
-                            ref.invalidate(entitlementsProvider);
-                          }, l.productDeleted, popAfter: true);
+                          await _act(
+                            () async {
+                              await repo.deleteProduct(business.id, p.id);
+                              ref.invalidate(entitlementsProvider);
+                            },
+                            l.productDeleted,
+                            popAfter: true,
+                          );
                         }
                     }
                   },
                   itemBuilder: (_) => [
-                    if (p.isArchived)
-                      PopupMenuItem(value: 'unarchive', child: Text(l.unarchive))
-                    else
-                      PopupMenuItem(value: 'archive', child: Text(l.archive)),
+                    if (p.isArchived) PopupMenuItem(value: 'unarchive', child: Text(l.unarchive)) else PopupMenuItem(value: 'archive', child: Text(l.archive)),
                     PopupMenuItem(value: 'delete', child: Text(l.deleteProduct)),
                   ],
                 ),
@@ -245,7 +252,9 @@ class _VariantCard extends StatelessWidget {
       padding: const EdgeInsets.symmetric(vertical: 2),
       child: Row(
         children: [
-          Expanded(child: Text(label, style: theme.textTheme.bodySmall?.copyWith(color: AppColors.textSecondary))),
+          Expanded(
+            child: Text(label, style: theme.textTheme.bodySmall?.copyWith(color: AppColors.textSecondary)),
+          ),
           Text(value, key: key, style: theme.textTheme.bodyMedium),
         ],
       ),

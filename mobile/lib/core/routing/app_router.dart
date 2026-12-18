@@ -120,7 +120,11 @@ final routerProvider = Provider<GoRouter>((ref) {
                     path: ':id',
                     builder: (_, s) => ProductDetailScreen(productId: s.pathParameters['id']!),
                     routes: [
-                      GoRoute(path: 'edit', parentNavigatorKey: _rootKey, builder: (_, s) => ProductFormScreen(productId: s.pathParameters['id'])),
+                      GoRoute(
+                        path: 'edit',
+                        parentNavigatorKey: _rootKey,
+                        builder: (_, s) => ProductFormScreen(productId: s.pathParameters['id']),
+                      ),
                       GoRoute(
                         path: 'adjust',
                         parentNavigatorKey: _rootKey,
@@ -130,7 +134,11 @@ final routerProvider = Provider<GoRouter>((ref) {
                         path: 'history/:variantId',
                         builder: (_, s) => StockHistoryScreen(productId: s.pathParameters['id']!, variantId: s.pathParameters['variantId']!),
                       ),
-                      GoRoute(path: 'variants/new', parentNavigatorKey: _rootKey, builder: (_, s) => VariantFormScreen(productId: s.pathParameters['id']!)),
+                      GoRoute(
+                        path: 'variants/new',
+                        parentNavigatorKey: _rootKey,
+                        builder: (_, s) => VariantFormScreen(productId: s.pathParameters['id']!),
+                      ),
                       GoRoute(
                         path: 'variants/:variantId/edit',
                         parentNavigatorKey: _rootKey,

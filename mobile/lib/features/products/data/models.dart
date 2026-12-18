@@ -131,7 +131,10 @@ class Product {
   /// The server representation, kept for the offline cache.
   final Map<String, dynamic> json;
 
-  List<Variant> get activeVariants => [for (final v in variants) if (!v.isArchived) v];
+  List<Variant> get activeVariants => [
+    for (final v in variants)
+      if (!v.isArchived) v,
+  ];
 
   Variant get defaultVariant => variants.firstWhere((v) => v.isDefault, orElse: () => variants.first);
 

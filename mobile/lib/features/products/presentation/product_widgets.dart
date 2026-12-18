@@ -37,7 +37,9 @@ class ProductThumb extends ConsumerWidget {
         height: size,
         color: AppColors.navy50,
         alignment: Alignment.center,
-        child: bytes == null ? placeholder : Image.memory(bytes, width: size, height: size, fit: BoxFit.cover, gaplessPlayback: true),
+        child: bytes == null
+            ? placeholder
+            : Image.memory(bytes, width: size, height: size, fit: BoxFit.cover, gaplessPlayback: true, errorBuilder: (_, _, _) => placeholder),
       ),
     );
   }
@@ -60,7 +62,10 @@ class StockBadge extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
       decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(12)),
-      child: Text(text, style: Theme.of(context).textTheme.labelSmall?.copyWith(color: fg, fontWeight: FontWeight.w600)),
+      child: Text(
+        text,
+        style: Theme.of(context).textTheme.labelSmall?.copyWith(color: fg, fontWeight: FontWeight.w600),
+      ),
     );
   }
 }

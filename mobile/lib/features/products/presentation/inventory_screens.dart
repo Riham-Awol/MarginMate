@@ -144,12 +144,15 @@ class _StockHistoryScreenState extends ConsumerState<StockHistoryScreen> {
               backgroundColor: up ? AppColors.emerald50 : AppColors.red50,
               child: Icon(up ? Icons.arrow_upward : Icons.arrow_downward, color: up ? AppColors.emerald700 : AppColors.red700, size: 20),
             ),
-            title: Text([movementTypeLabel(l, m.type), if (m.reason != null && m.type.startsWith('ADJUSTMENT')) adjustmentReasonLabel(l, m.reason!)].join(' · ')),
+            title: Text(
+              [movementTypeLabel(l, m.type), if (m.reason != null && m.type.startsWith('ADJUSTMENT')) adjustmentReasonLabel(l, m.reason!)].join(' · '),
+            ),
             subtitle: Text(
               [
                 dates.format(m.occurredAt),
                 if (m.createdByName != null) l.byName(m.createdByName!),
-                if (m.unitCost != null && (m.type == 'PURCHASE' || m.type == 'INITIAL')) '${l.unitCostLabel}: ${formatMoney(m.unitCost, currency, decimals: 2)}',
+                if (m.unitCost != null && (m.type == 'PURCHASE' || m.type == 'INITIAL'))
+                  '${l.unitCostLabel}: ${formatMoney(m.unitCost, currency, decimals: 2)}',
                 ?m.notes,
               ].join('\n'),
             ),
@@ -158,7 +161,10 @@ class _StockHistoryScreenState extends ConsumerState<StockHistoryScreen> {
               mainAxisAlignment: MainAxisAlignment.center,
               crossAxisAlignment: CrossAxisAlignment.end,
               children: [
-                Text('${up ? '+' : ''}${formatQuantity(m.quantity)}', style: theme.textTheme.titleMedium?.copyWith(color: up ? AppColors.emerald700 : AppColors.red700)),
+                Text(
+                  '${up ? '+' : ''}${formatQuantity(m.quantity)}',
+                  style: theme.textTheme.titleMedium?.copyWith(color: up ? AppColors.emerald700 : AppColors.red700),
+                ),
                 Text('→ ${formatQuantity(m.quantityAfter)}', style: theme.textTheme.bodySmall),
               ],
             ),
@@ -264,7 +270,10 @@ class StockValueScreen extends ConsumerWidget {
           padding: const EdgeInsets.all(Space.lg),
           children: [
             value.when(
-              loading: () => const Padding(padding: EdgeInsets.all(Space.xxl), child: Center(child: CircularProgressIndicator())),
+              loading: () => const Padding(
+                padding: EdgeInsets.all(Space.xxl),
+                child: Center(child: CircularProgressIndicator()),
+              ),
               error: (e, _) => MessageBanner(
                 message: errorMessage(l, e),
                 tone: BannerTone.error,

@@ -5,12 +5,13 @@ import 'package:dio/dio.dart';
 
 /// A recorded request.
 class FakeRequest {
-  FakeRequest(this.method, this.path, this.headers, this.body);
+  FakeRequest(this.method, this.path, this.headers, this.body, [this.query = const {}]);
 
   final String method;
   final String path;
   final Map<String, dynamic> headers;
   final Map<String, dynamic>? body;
+  final Map<String, String> query;
 }
 
 /// A canned response.
@@ -56,7 +57,7 @@ class FakeApi implements HttpClientAdapter {
     final path = options.uri.path.replaceFirst(RegExp(r'^/api/v1'), '');
     final data = options.data;
     final body = data is Map<String, dynamic> ? data : (data is String && data.isNotEmpty ? jsonDecode(data) as Map<String, dynamic> : null);
-    final request = FakeRequest(options.method, path, Map.of(options.headers), body);
+    final request = FakeRequest(options.method, path, Map.of(options.headers), body, options.uri.queryParameters);
     requests.add(request);
     final handler = _routes['${options.method} $path'];
     final res = handler != null

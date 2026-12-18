@@ -64,7 +64,12 @@ class _ProductsScreenState extends ConsumerState<ProductsScreen> {
       appBar: AppBar(
         title: Text(l.navProducts),
         actions: [
-          IconButton(key: const Key('products.scan'), tooltip: l.scanBarcode, icon: const Icon(Icons.qr_code_scanner), onPressed: () => context.push('/products/scan')),
+          IconButton(
+            key: const Key('products.scan'),
+            tooltip: l.scanBarcode,
+            icon: const Icon(Icons.qr_code_scanner),
+            onPressed: () => context.push('/products/scan'),
+          ),
           PopupMenuButton<String>(
             key: const Key('products.menu'),
             onSelected: (route) => context.push(route),
@@ -148,9 +153,8 @@ class _ProductsScreenState extends ConsumerState<ProductsScreen> {
                 child: Text(
                   l.productUsage(entitlements!.activeProducts, max),
                   key: const Key('products.usage'),
-                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    color: entitlements.activeProducts >= max ? AppColors.red700 : AppColors.textSecondary,
-                  ),
+                  style: Theme.of(context).textTheme.bodySmall
+                      ?.copyWith(color: entitlements.activeProducts >= max ? AppColors.red700 : AppColors.textSecondary),
                 ),
               ),
             ),
@@ -159,7 +163,9 @@ class _ProductsScreenState extends ConsumerState<ProductsScreen> {
               onRefresh: _refresh,
               child: products.when(
                 loading: () => const Center(child: CircularProgressIndicator()),
-                error: (e, _) => ListView(children: [Padding(padding: const EdgeInsets.all(Space.xl), child: Text(errorMessage(l, e)))]),
+                error: (e, _) => ListView(
+                  children: [Padding(padding: const EdgeInsets.all(Space.xl), child: Text(errorMessage(l, e)))],
+                ),
                 data: (list) => list.isEmpty ? _Empty(canWrite: canWrite) : _ProductList(products: list, businessId: business.id),
               ),
             ),

@@ -203,7 +203,11 @@ class VariantFields extends StatelessWidget {
                 errorText: err('barcode'),
               ),
             ),
-            IconButton(tooltip: l.scanBarcode, icon: const Icon(Icons.qr_code_scanner, color: AppColors.navy), onPressed: scan),
+            IconButton(
+              tooltip: l.scanBarcode,
+              icon: const Icon(Icons.qr_code_scanner, color: AppColors.navy),
+              onPressed: scan,
+            ),
           ],
         ),
       ],

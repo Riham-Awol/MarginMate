@@ -84,17 +84,19 @@ class _AdjustStockScreenState extends ConsumerState<AdjustStockScreen> with Asyn
     final q = _qty!;
     final unchanged = _mode == AdjustMode.count && q == v.stock.onHand;
     final ok = await run(
-      () => ref.read(catalogRepositoryProvider).adjustStock(
-        businessId,
-        product.id,
-        opId: _opId,
-        body: {
-          'variantId': v.id,
-          if (_mode == AdjustMode.count) 'countedQuantity': q else 'quantityDelta': _mode == AdjustMode.add ? q : -q,
-          'reason': _reason,
-          if (_notes.text.trim().isNotEmpty) 'notes': _notes.text.trim(),
-        },
-      ),
+      () => ref
+          .read(catalogRepositoryProvider)
+          .adjustStock(
+            businessId,
+            product.id,
+            opId: _opId,
+            body: {
+              'variantId': v.id,
+              if (_mode == AdjustMode.count) 'countedQuantity': q else 'quantityDelta': _mode == AdjustMode.add ? q : -q,
+              'reason': _reason,
+              if (_notes.text.trim().isNotEmpty) 'notes': _notes.text.trim(),
+            },
+          ),
     );
     if (ok && mounted) {
       showSnack(context, unchanged ? l.stockUnchanged : l.stockAdjusted);
@@ -108,9 +110,19 @@ class _AdjustStockScreenState extends ConsumerState<AdjustStockScreen> with Asyn
     final theme = Theme.of(context);
     final business = ref.watch(activeBusinessProvider);
     final product = ref.watch(productProvider(widget.productId)).value;
-    if (business == null || product == null) return Scaffold(appBar: AppBar(), body: const Center(child: CircularProgressIndicator()));
+    if (business == null || product == null) {
+      return Scaffold(
+        appBar: AppBar(),
+        body: const Center(child: CircularProgressIndicator()),
+      );
+    }
     final active = product.activeVariants;
-    if (active.isEmpty) return Scaffold(appBar: AppBar(), body: Center(child: Text(l.errorNotFound)));
+    if (active.isEmpty) {
+      return Scaffold(
+        appBar: AppBar(),
+        body: Center(child: Text(l.errorNotFound)),
+      );
+    }
     final variant = product.variantById(_variantId ?? '') ?? (active.length == 1 ? active.first : product.defaultVariant);
     _variantId = variant.id;
     final after = _after(variant);
@@ -128,7 +140,10 @@ class _AdjustStockScreenState extends ConsumerState<AdjustStockScreen> with Asyn
               children: [
                 Text(product.name, style: theme.textTheme.titleMedium),
                 const SizedBox(height: Space.lg),
-                if (error != null) ...[MessageBanner(key: const Key('adjust.error'), message: error!, tone: BannerTone.error), const SizedBox(height: Space.lg)],
+                if (error != null) ...[
+                  MessageBanner(key: const Key('adjust.error'), message: error!, tone: BannerTone.error),
+                  const SizedBox(height: Space.lg),
+                ],
                 if (product.hasVariants) ...[
                   Text(l.variantLabel, style: theme.textTheme.labelLarge),
                   const SizedBox(height: 6),
@@ -136,7 +151,13 @@ class _AdjustStockScreenState extends ConsumerState<AdjustStockScreen> with Asyn
                     key: const Key('adjust.variant'),
                     initialValue: variant.id,
                     isExpanded: true,
-                    items: [for (final x in active) DropdownMenuItem(value: x.id, child: Text(x.name, overflow: TextOverflow.ellipsis))],
+                    items: [
+                      for (final x in active)
+                        DropdownMenuItem(
+                          value: x.id,
+                          child: Text(x.name, overflow: TextOverflow.ellipsis),
+                        ),
+                    ],
                     onChanged: (id) => setState(() {
                       _variantId = id;
                       _opId = const Uuid().v4();

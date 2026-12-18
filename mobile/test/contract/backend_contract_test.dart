@@ -1,6 +1,7 @@
 @Tags(['contract'])
 library;
 
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:drift/drift.dart' show driftRuntimeOptions;
@@ -12,6 +13,9 @@ import 'package:marginmate/core/network/api_client.dart';
 import 'package:marginmate/core/network/api_exception.dart';
 import 'package:marginmate/features/auth/data/auth_repository.dart';
 import 'package:marginmate/features/business/data/business_repository.dart';
+import 'package:marginmate/features/products/data/catalog_repository.dart';
+import 'package:marginmate/features/products/data/models.dart';
+import 'package:uuid/uuid.dart';
 
 /// Runs the app's real repositories against a running backend to prove both sides agree.
 ///
@@ -77,6 +81,90 @@ void main() {
     await expectLater(auth.login(email: email, password: 'contract-pass-1'), throwsA(isA<ApiException>().having((e) => e.code, 'code', 'INVALID_CREDENTIALS')));
     final again = await auth.login(email: email, password: 'contract-pass-2');
     expect(again.businesses.single.name, 'Contract Shop');
+    await auth.logoutAll();
+  });
+
+  test('catalogue, stock, purchase and image flow', skip: skip, () async {
+    const uuid = Uuid();
+    final email = 'contract-cat-${DateTime.now().microsecondsSinceEpoch}@example.com';
+    await auth.register(fullName: 'Catalogue Tester', email: email, password: 'contract-pass-1', locale: 'en');
+    final business = await businesses.create(
+      const BusinessDraft(name: 'Catalogue Shop', businessType: 'CLOTHING', countryCode: 'ET', currency: 'ETB', locale: 'en'),
+    );
+    final repo = CatalogRepository(api, db);
+    final b = business.id;
+
+    // Image upload (1×1 PNG) and category.
+    final png = base64Decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==');
+    final imageId = await repo.uploadImage(b, png, contentType: 'image/png');
+    expect(await repo.imageBytes(b, imageId), png);
+    final categoryId = uuid.v4();
+    await repo.createCategory(b, id: categoryId, name: 'Dresses');
+
+    // Create: 10 in stock at 300; same id twice is one product (idempotent).
+    final productId = uuid.v4();
+    final body = {
+      'id': productId,
+      'name': 'Contract dress',
+      'categoryId': categoryId,
+      'imageFileId': imageId,
+      'variants': [
+        {
+          'id': uuid.v4(),
+          'name': 'Contract dress',
+          'sellingPrice': '500.00',
+          'purchaseCost': '300.0000',
+          'initialStock': 10,
+          'lowStockThreshold': 3,
+          'barcode': '4006381333931',
+        },
+      ],
+    };
+    final created = await repo.createProduct(b, body);
+    final again = await repo.createProduct(b, body);
+    expect(again.id, created.id);
+    expect(created.categoryName, 'Dresses');
+    expect(created.stock.onHand, 10);
+    expect(created.defaultVariant.avgUnitCost, '300.0000');
+    final variantId = created.defaultVariant.id;
+
+    // The cache and the barcode lookup.
+    await repo.refreshProducts(b);
+    expect((await repo.watchProducts(b, const ProductQuery(search: 'contract')).first).single.id, productId);
+    final found = await repo.lookup(b, '4006381333931');
+    expect(found!.$2, variantId);
+
+    // Purchase 10 more at 360 → average 330, stock value 20 × 330 = 6600.00.
+    final purchase = await repo.createPurchase(
+      b,
+      {
+        'id': uuid.v4(),
+        'items': [
+          {'variantId': variantId, 'quantity': 10, 'unitCost': '360.0000'},
+        ],
+      },
+      productIds: {productId},
+    );
+    expect(purchase.totalCost, '3600.00');
+    var product = await repo.fetchProduct(b, productId);
+    expect(product.defaultVariant.avgUnitCost, '330.0000');
+    expect((await repo.valuation(b)).stockValue, '6600.00');
+
+    // Adjust: remove 3 damaged; too much is refused with INSUFFICIENT_STOCK.
+    product = await repo.adjustStock(b, productId, opId: uuid.v4(), body: {'variantId': variantId, 'quantityDelta': -3, 'reason': 'DAMAGED'});
+    expect(product.stock.onHand, 17);
+    await expectLater(
+      repo.adjustStock(b, productId, opId: uuid.v4(), body: {'variantId': variantId, 'quantityDelta': -100, 'reason': 'LOST'}),
+      throwsA(isA<ApiException>().having((e) => e.code, 'code', 'INSUFFICIENT_STOCK')),
+    );
+
+    final history = await repo.movements(b, variantId);
+    expect(history.items.map((m) => m.type), ['DAMAGED', 'PURCHASE', 'INITIAL'], reason: 'damage has its own movement type');
+    expect((await repo.purchases(b)).items.single.poNumber, purchase.poNumber);
+
+    // History blocks deletion; archive instead.
+    await expectLater(repo.deleteProduct(b, productId), throwsA(isA<ApiException>().having((e) => e.code, 'code', 'HAS_HISTORY')));
+    expect((await repo.setArchived(b, productId, archived: true)).isArchived, isTrue);
     await auth.logoutAll();
   });
 }

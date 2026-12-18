@@ -1,6 +1,7 @@
 import 'package:drift/drift.dart' show driftRuntimeOptions;
 import 'package:drift/native.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:marginmate/app/app.dart';
 import 'package:marginmate/app/providers.dart';
@@ -15,7 +16,7 @@ import 'fake_api.dart';
 /// The real app (router, screens, repositories, database) wired to a fake backend,
 /// an in-memory database and an in-memory token store.
 class TestApp {
-  TestApp({String? refreshToken}) : tokens = MemoryTokenStore(refreshToken: refreshToken, deviceId: 'android-widget-test') {
+  TestApp({String? refreshToken, this.overrides = const []}) : tokens = MemoryTokenStore(refreshToken: refreshToken, deviceId: 'android-widget-test') {
     driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
     db = AppDatabase(NativeDatabase.memory());
     client = ApiClient(baseUrl: testBaseUrl, tokens: tokens, adapter: api);
@@ -25,6 +26,9 @@ class TestApp {
   }
 
   final FakeApi api = FakeApi();
+
+  /// Extra provider overrides (e.g. a fake camera or photo picker).
+  final List<Override> overrides;
   final MemoryTokenStore tokens;
   late final AppDatabase db;
   late final ApiClient client;
@@ -42,6 +46,7 @@ class TestApp {
           tokenStoreProvider.overrideWithValue(tokens),
           apiClientProvider.overrideWithValue(client),
           connectivityProvider.overrideWith((ref) => Stream.value(online)),
+          ...overrides,
         ],
         child: const MarginMateApp(),
       ),
@@ -72,7 +77,11 @@ class TestApp {
   /// Builds and scrolls to [finder] inside lazy lists.
   static Future<void> reveal(WidgetTester tester, Finder finder) async {
     if (finder.evaluate().isEmpty) {
-      await tester.scrollUntilVisible(finder, 150, scrollable: find.byType(Scrollable).first);
+      // Lazy lists only build what is near the screen: start from the top, then scroll down.
+      final scrollable = find.byWidgetPredicate((w) => w is Scrollable && w.axisDirection == AxisDirection.down).first;
+      tester.state<ScrollableState>(scrollable).position.jumpTo(0);
+      await tester.pump();
+      if (finder.evaluate().isEmpty) await tester.scrollUntilVisible(finder, 150, scrollable: scrollable);
     }
     await tester.ensureVisible(finder);
     // Let any scroll finish: a list that is still moving ignores taps.

@@ -186,7 +186,12 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> with Asyn
     if (_isEdit && _original == null) {
       // Opened before the product was cached (e.g. deep link): load it once it arrives.
       final p = ref.watch(productProvider(widget.productId!)).value;
-      if (p == null) return Scaffold(appBar: AppBar(), body: const Center(child: CircularProgressIndicator()));
+      if (p == null) {
+        return Scaffold(
+          appBar: AppBar(),
+          body: const Center(child: CircularProgressIndicator()),
+        );
+      }
       _load(p);
     }
 
@@ -347,7 +352,14 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> with Asyn
 }
 
 class _PhotoPicker extends StatelessWidget {
-  const _PhotoPicker({required this.businessId, required this.fileId, required this.preview, required this.uploading, required this.onPick, required this.onRemove});
+  const _PhotoPicker({
+    required this.businessId,
+    required this.fileId,
+    required this.preview,
+    required this.uploading,
+    required this.onPick,
+    required this.onRemove,
+  });
 
   final String businessId;
   final String? fileId;
@@ -360,7 +372,16 @@ class _PhotoPicker extends StatelessWidget {
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
     final image = preview != null
-        ? ClipRRect(borderRadius: BorderRadius.circular(8), child: Image.memory(preview!, width: 96, height: 96, fit: BoxFit.cover))
+        ? ClipRRect(
+            borderRadius: BorderRadius.circular(8),
+            child: Image.memory(
+              preview!,
+              width: 96,
+              height: 96,
+              fit: BoxFit.cover,
+              errorBuilder: (_, _, _) => const SizedBox(width: 96, height: 96, child: Icon(Icons.broken_image_outlined)),
+            ),
+          )
         : ProductThumb(businessId: businessId, fileId: fileId, size: 96);
     return Row(
       children: [
@@ -409,7 +430,11 @@ class _Dropdown extends StatelessWidget {
           isExpanded: true,
           items: [
             DropdownMenuItem<String?>(value: null, child: Text(emptyLabel)),
-            for (final e in items.entries) DropdownMenuItem<String?>(value: e.key, child: Text(e.value, overflow: TextOverflow.ellipsis)),
+            for (final e in items.entries)
+              DropdownMenuItem<String?>(
+                value: e.key,
+                child: Text(e.value, overflow: TextOverflow.ellipsis),
+              ),
           ],
           onChanged: onChanged,
         ),

@@ -174,7 +174,12 @@ class _SuppliersScreenState extends ConsumerState<SuppliersScreen> {
     final suppliers = ref.watch(suppliersProvider);
     return Scaffold(
       appBar: AppBar(title: Text(l.suppliers)),
-      floatingActionButton: FloatingActionButton(key: const Key('suppliers.add'), tooltip: l.addSupplier, onPressed: () => _open(null), child: const Icon(Icons.add)),
+      floatingActionButton: FloatingActionButton(
+        key: const Key('suppliers.add'),
+        tooltip: l.addSupplier,
+        onPressed: () => _open(null),
+        child: const Icon(Icons.add),
+      ),
       body: suppliers.when(
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (e, _) => Center(child: Text(errorMessage(l, e))),
@@ -261,7 +266,8 @@ class _SupplierFormScreenState extends ConsumerState<SupplierFormScreen> with As
       appBar: AppBar(
         title: Text(existing == null ? l.addSupplier : l.editSupplier),
         actions: [
-          if (existing != null) IconButton(key: const Key('supplierForm.delete'), tooltip: l.delete, icon: const Icon(Icons.delete_outline), onPressed: busy ? null : remove),
+          if (existing != null)
+            IconButton(key: const Key('supplierForm.delete'), tooltip: l.delete, icon: const Icon(Icons.delete_outline), onPressed: busy ? null : remove),
         ],
       ),
       body: SafeArea(
@@ -271,7 +277,14 @@ class _SupplierFormScreenState extends ConsumerState<SupplierFormScreen> with As
             padding: const EdgeInsets.all(Space.lg),
             children: [
               if (error != null) ...[MessageBanner(message: error!, tone: BannerTone.error), gap],
-              AppTextField(fieldKey: const Key('supplierForm.name'), label: l.supplierNameLabel, controller: _name, validator: v.required, maxLength: 120, errorText: fieldErrors['name']),
+              AppTextField(
+                fieldKey: const Key('supplierForm.name'),
+                label: l.supplierNameLabel,
+                controller: _name,
+                validator: v.required,
+                maxLength: 120,
+                errorText: fieldErrors['name'],
+              ),
               gap,
               AppTextField(
                 fieldKey: const Key('supplierForm.phone'),
