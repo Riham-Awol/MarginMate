@@ -94,7 +94,15 @@ A credit sale (unpaid / partially paid) is full revenue; only the paid part is c
   - records the cash paid as a **purchase payment** (cash-out), which appears in cash-flow views but **not** in operating expenses.
 - The cost reaches profit only through COGS when sold.
 - Expense category `Product purchases` has kind `INVENTORY`: it is excluded from operating expenses and net profit. When a user picks it in the Add Expense form, the app suggests "Record as stock purchase instead?" — if they still save it as an expense, it appears in cash-out reports only and a warning "Not counted in profit — add the items to stock to track cost" is shown.
-- Initial stock entered during product creation uses the entered purchase cost as its initial average cost; it is not cash-out (bought before using MarginMate) unless the user marks it as a purchase.
+- Initial stock entered during product creation uses the entered purchase cost as its initial average cost and is recorded as an `INITIAL` movement. It is never cash-out (it was bought before using MarginMate). Stock bought now should be entered with **Record purchase** instead, which records the cash paid.
+- After a purchase, the variant's default purchase cost becomes the **last unit cost paid** (the form suggests it next time); the average cost is what profit uses.
+- Changing a variant's purchase cost in the product form only changes the average cost while the variant has no stock history. Once stock has moved, the average comes only from purchases, so editing the product can never rewrite past costs.
+
+### 4.1 Stock adjustments and stock value (implemented in Phase 4)
+- Adjustments (damaged, lost, count correction, found, other) change quantity only. Removals are valued at the current average cost on the movement for audit; they do not change the average.
+- Damaged and lost can only remove stock; found can only add. On-hand may never go below zero through an adjustment.
+- **Stock value** = Σ (on-hand × average cost) per variant, rounded to 2 dp at the end. Variants with negative on-hand (possible later from offline sales) are **left out** and counted separately so the value is never reduced by a data problem; stock with no cost yet is counted at zero and reported. Quarantined (returned, not resellable) stock is reported separately and is not part of stock value.
+- Worked example (test vector `inventory-01`): 10 units at 300.0000 then a purchase of 10 at 360.0000 → average 330.0000, stock value 20 × 330 = **6,600.00**. Then 7 units at 400.0000 → (20 × 330 + 7 × 400) / 27 = 348.148… → **348.1481**.
 
 ## 5. Returns and refunds
 

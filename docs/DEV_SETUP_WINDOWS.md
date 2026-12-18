@@ -152,7 +152,9 @@ The backend reads configuration from `backend/.env` (ignored by Git). Copy `back
 | `REFRESH_TOKEN_PEPPER` | Extra secret mixed into refresh-token hashes | Generate locally |
 | `CORS_ORIGINS` | Allowed web origins | Empty for mobile-only dev |
 | `EMAIL_TRANSPORT` | `console` (prints emails to the terminal) or `smtp` | `console` in dev — no account needed |
-| `STORAGE_DRIVER` | `local` (dev disk) or `s3` | `local` in dev; Supabase keys only in Phase 4/10 |
+| `STORAGE_DRIVER` | Where product photos are stored. Only `local` exists today | `local` — no account needed. Cloud storage (and its keys) arrives in Phase 10 |
+| `STORAGE_LOCAL_DIR` | Folder for uploaded photos | `./storage` (inside `backend/`, ignored by Git) |
+| `UPLOAD_MAX_BYTES` | Largest photo accepted | Leave unset (5 MB) |
 | `PAYMENTS_SANDBOX_ENABLED` | Enables the dev-only sandbox adapter | `true` in dev, never in production |
 | `FCM_*` | Firebase credentials | Not needed until the notifications phase |
 

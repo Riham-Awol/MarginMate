@@ -2,8 +2,8 @@
 
 Offline-first business manager for online sellers and small shops. English and Amharic.
 
-Status: **Phase 3** — app foundation, accounts and onboarding. Products, sales, orders,
-analytics and sync arrive in Phases 4–8 (the tabs for them say so; they never show sample data).
+Status: **Phase 4** — accounts, onboarding, products and inventory. Sales and orders (Phase 5),
+analytics (Phase 6) and offline sync of changes (Phase 7) come next; their tabs say so and never show sample data.
 
 ## What works now
 - Create account, sign in, sign out (this phone / all devices), forgot password and reset with a
@@ -13,7 +13,17 @@ analytics and sync arrive in Phases 4–8 (the tabs for them say so; they never 
 - Onboarding: business name, what you sell, country → currency → language → business created
   (safe to retry on a bad connection: it never creates two businesses). Pending staff invitations
   appear at the top of onboarding and in More → Invitations.
-- Home tab with an honest empty state, More tab (profile, payment methods, language,
+- Products tab: search by name, SKU or barcode; filter by low / out of stock, archived and category.
+  The catalogue is saved on the phone, so browsing and searching work offline.
+- Add and edit products: photo (camera or gallery), price, cost per unit, opening stock,
+  low-stock alert, SKU, barcode (type it or scan it). Variants such as size or colour on the Pro plan.
+- Product page: stock per variant, average cost and margin (owners and managers only), stock history.
+- Adjust stock (add, remove, physical count, with a reason), record purchases from suppliers
+  (updates average cost, optional payment), stock value, categories and suppliers.
+- Scan a barcode to open a product, or to start a new product with that code.
+- Changes (adding a product, adjusting stock…) need a connection for now; the app says so when
+  offline. Saving them offline and sending later arrives with sync in Phase 7.
+- Home tab: items that are low or out of stock, or a prompt to add your first product. More tab (profile, payment methods, language,
   invitations, password, sign out), English ⇄ Amharic at any time.
 
 ## Run it (Windows PowerShell)

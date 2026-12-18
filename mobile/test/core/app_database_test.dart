@@ -1,4 +1,7 @@
 import 'package:drift/drift.dart' show driftRuntimeOptions;
+
+import 'dart:io';
+
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:marginmate/core/db/app_database.dart';
@@ -124,5 +127,35 @@ void main() {
       expect(await db.watchCategories(bizId).first, isEmpty);
       expect(await db.watchSuppliers(bizId).first, isEmpty);
     });
+  });
+
+  test('upgrading a Phase 3 (schema v1) database adds the catalogue tables and keeps existing data', () async {
+    final dir = await Directory.systemTemp.createTemp('mm-db');
+    addTearDown(() => dir.delete(recursive: true));
+    final file = File('${dir.path}/app.sqlite');
+
+    // Build a database, then turn it back into what Phase 3 shipped: no catalogue tables, version 1.
+    final old = AppDatabase(NativeDatabase(file));
+    await old.writeValue('app.locale', 'am');
+    await old.upsertBusiness(businessJson(id: bizId), role: 'OWNER');
+    for (final t in ['cached_products', 'cached_categories', 'cached_suppliers']) {
+      await old.customStatement('DROP TABLE $t');
+    }
+    await old.customStatement('PRAGMA user_version = 1');
+    await old.close();
+
+    final upgraded = AppDatabase(NativeDatabase(file));
+    addTearDown(upgraded.close);
+    expect(await upgraded.readValue('app.locale'), 'am');
+    expect((await upgraded.allBusinesses()).single.id, bizId);
+    await upgraded.replaceProducts(bizId, [
+      productJson(
+        id: 'p1',
+        name: 'Dress',
+        variants: [variantJson(id: 'v1', productId: 'p1')],
+      ),
+    ]);
+    expect((await upgraded.watchProducts(bizId).first).single.name, 'Dress');
+    expect(await upgraded.watchCategories(bizId).first, isEmpty);
   });
 }

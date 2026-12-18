@@ -6,9 +6,10 @@
 |---|---|
 | 1. Product foundation & architecture | ✅ Complete (open decisions accepted 2026-12-17) |
 | 2. Backend & database | ✅ Complete |
-| 3. Flutter foundation & auth | ✅ Complete — awaiting your confirmation to start Phase 4 (verified by tests; not yet run on a device — see below) |
-| 4. Products & inventory | ⏳ Next |
-| 5–10 | ⏳ Not started |
+| 3. Flutter foundation & auth | ✅ Complete (verified by tests; not yet run on a device) |
+| 4. Products & inventory | ✅ Complete — awaiting your confirmation to start Phase 5 (verified by tests; not yet run on a device — see below) |
+| 5. Sales, orders, customers | ⏳ Next |
+| 6–10 | ⏳ Not started |
 
 ## Phase 1 checkpoint (2026-12-17)
 
@@ -71,7 +72,7 @@ OPEN-1 … OPEN-5 and OPEN-7 were **accepted as recommended** on 2026-12-17. OPE
 **Implemented — Android app (`mobile/`, Flutter 3.50 / Dart 3.14):**
 - Foundation: Riverpod providers, go_router with session-driven redirects and a 5-tab shell (each tab keeps its own stack), Material 3 theme from the design tokens, bundled Noto Sans + Noto Sans Ethiopic, English/Amharic (141 strings each, switchable any time, stored on the phone and on the account).
 - Networking: `ApiClient` (Dio) — access token in memory only, refresh token in Android Keystore-backed secure storage, device id header, single-flight refresh with rotation, one retry on 401, offline-aware (an outage never signs the user out), errors normalised to codes and translated (raw server text is never shown).
-- Local database (Drift/SQLite): account cache, businesses, payment methods and the outbox table the sync engine will use (Phase 8).
+- Local database (Drift/SQLite): account cache, businesses, payment methods and the outbox table the sync engine will use (Phase 7).
 - Screens: splash, welcome, register, sign in, forgot password, reset with code, verify email, onboarding (business → currency → language; invitations shown first), home (honest empty state + verify-email banner), Products/Orders/Analytics tabs clearly marked as coming in later phases, More (profile, payment methods, language, invitations, change password, sign out, sign out of all devices, version).
 - Android: application id `com.marginmate.app`, app name, HTTPS-only release network policy (debug allows HTTP to the emulator host only), backups disabled (tokens must not leave the phone), release signing read from an uncommitted `key.properties`.
 
@@ -86,12 +87,43 @@ OPEN-1 … OPEN-5 and OPEN-7 were **accepted as recommended** on 2026-12-17. OPE
 
 **Known issues / limitations:**
 - **Not yet run on an emulator or phone.** The development container has no Android SDK, so no APK was built. Widget tests drive the whole app (router, screens, database, repositories) against a fake API, and screens were rendered and inspected at phone size in both languages, but please run `flutter run` (DEV_SETUP_WINDOWS §10) and tell me anything that looks wrong.
-- The onboarding "add your first product" step from the UX design depends on the product catalogue and arrives in **Phase 4**; it is not faked.
+- The onboarding "add your first product" step from the UX design depends on the product catalogue and arrives in **Phase 4**; it is not faked. *(Done in Phase 4 as a prompt on the Home tab.)*
 - Payment methods are listed in the app; adding/renaming them in the app comes with Settings in Phase 4/5 (the API already supports it).
 - Amharic strings need native-speaker review (RISKS D4).
-- After signing out, unsent operations stay on the phone so data is never lost; when sync arrives (Phase 8) sign-out will first try to send them and warn if it can't — and a different account on the same phone must not see or send them.
+- After signing out, unsent operations stay on the phone so data is never lost; when sync arrives (Phase 7) sign-out will first try to send them and warn if it can't — and a different account on the same phone must not see or send them.
 - Access tokens remain valid for up to 15 minutes after "sign out of all devices" (refresh tokens are revoked immediately) — standard JWT trade-off, documented in ARCHITECTURE.
 
+## Phase 4 checkpoint (2026-12-18)
+
+**Implemented — backend:**
+- Catalogue API: categories, suppliers, products and variants with plan limits (30 active products on Free, race-safe), variants on Pro, unique SKU/barcode per business, version checks, archive/restore, delete only without history, barcode/SKU lookup. Cost fields are hidden from people without `costs.read` (staff).
+- Inventory: one stock-change function writes the ledger and the level together (ledger Σ = level, tested with 30 concurrent operations). Adjustments by amount or by count with reasons (damaged, lost, count correction, found, other), purchases from suppliers with moving weighted-average cost and optional payment (cash out, not an expense), stock history, low stock, stock value.
+- Product photos: upload (JPEG/PNG/WebP, type checked from the file bytes, 5 MB max), stored on local disk for now; download only by members of the business.
+- Concurrency: row locks changed to `FOR NO KEY UPDATE` (a plain `FOR UPDATE` deadlocked with idempotency inserts); colliding requests get 503 `TRY_AGAIN` and are safe to retry.
+
+**Implemented — app:**
+- Products tab (search by name/SKU/barcode, low/out/archived/category filters), product page (stock per variant, average cost and margin for owners/managers, stock history), add/edit product with photo and barcode scan, variants (Pro), adjust stock, record purchase, purchases list, stock value, categories, suppliers, barcode scanner with typed-code fallback.
+- The catalogue is cached on the phone (Drift schema v2, with a migration from v1) so browsing and searching work offline. **Changes still need a connection** until sync (Phase 7); every create uses an id chosen on the phone, so retrying never makes duplicates.
+- Home shows real low/out-of-stock items, or "Add your first product".
+- Money in the app uses exact fixed-point arithmetic (no floating point), rounded like the server.
+- 166 new strings in English and Amharic.
+
+**Database changes:** none on the server (the Phase 2 schema already had these tables). On the phone: Drift schema v2 adds cached products, categories and suppliers.
+
+**Tests:** backend 129/129 + lint clean; app `flutter analyze` clean, `flutter test` 57 passed (2 contract tests skipped without a backend); both contract tests passed against the real local API. Details: `docs/TEST_PLAN.md` §3a–4.
+
+**Docs:** API.md §2.4, §2.5 and §2.11 now describe what is built; FINANCIAL_RULES §4–4.1 (opening stock, last purchase cost, adjustments, stock value, test vector `inventory-01`); `docs/PAYMENTS_RESEARCH.md` started; storage variables in `.env.example` and DEV_SETUP §8; Phase 4 requests in `backend/tests/api/marginmate.http`.
+
+**Payments research — headline:** Google's table lists Ethiopia for Play developer registration but **not for merchant (payments) profiles**, and the 2026 alternative-billing programs cover only the US, UK and EEA. So selling subscriptions inside the Play app is not possible from Ethiopia today without a real business in a supported country. This supports the free-only launch. Needs re-checking on Google's live pages before Phase 8.
+
+**Known issues / limitations:**
+- **Not yet run on an emulator or phone** (no Android SDK in the development container). The camera scanner and photo picker are replaced by fakes in tests; please try scanning and adding a photo on a real phone.
+- Product photos are stored on the server's local disk. Production needs cloud storage (Phase 10) — Render's disk is not permanent on all plans.
+- The app downloads the whole catalogue on refresh; incremental download comes with sync (Phase 7).
+- Product history (movements) and purchases are viewed online only.
+- Adding or renaming payment methods in the app is still pending (the API supports it); it comes with Settings in Phase 5.
+- Amharic strings (166 new) need native-speaker review (RISKS D4).
+
 ## Deferred deliverables (scheduled for later phases)
-`docs/TEST_PLAN.md` (started; completed in Phase 9), `docs/DEPLOYMENT.md` (Phase 10), `docs/PLAY_STORE_LAUNCH.md` (Phase 10), `docs/PAYMENTS_RESEARCH.md` (before Phase 8), `docs/SECURITY_CHECKLIST.md` (Phase 9).
+`docs/TEST_PLAN.md` (started; completed in Phase 9), `docs/DEPLOYMENT.md` (Phase 10), `docs/PLAY_STORE_LAUNCH.md` (Phase 10), `docs/PAYMENTS_RESEARCH.md` (started in Phase 4; conclusion before Phase 8), `docs/SECURITY_CHECKLIST.md` (Phase 9).
 

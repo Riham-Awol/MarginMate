@@ -56,7 +56,7 @@ Default role sets: **Owner** = all; **Manager** = all except `staff.manage`, `bi
 
 ## 2. Endpoint catalogue
 
-**Implementation status (Phase 3):** implemented and tested — §2.1 System, §2.2 Auth & profile (except `/me/export`, v1.1), §2.3 Businesses & staff (incl. payment methods and audit log), and from §2.12 the plan catalogue and `GET /businesses/:bid/entitlements`. Everything else is designed here and built in its phase. The live, authoritative contract is Swagger at `/api/docs`, generated from the same Zod validators that check requests.
+**Implementation status (Phase 4):** implemented and tested — §2.1 System, §2.2 Auth & profile (except `/me/export`, v1.1), §2.3 Businesses & staff (incl. payment methods and audit log), §2.4 Catalogue, §2.5 Inventory, the Phase 4 file endpoints in §2.11, and from §2.12 the plan catalogue and `GET /businesses/:bid/entitlements`. Everything else is designed here and built in its phase. The live, authoritative contract is Swagger at `/api/docs`, generated from the same Zod validators that check requests.
 
 
 Legend — Ent.: entitlement required beyond Free; Idem.: Idempotency-Key required.
@@ -106,27 +106,32 @@ Codes instead of links: emails carry a 6-digit code typed into the app, so no de
 ### 2.4 Catalogue
 | Method | Path | Notes |
 |---|---|---|
-| GET | `/businesses/:bid/products` | `q`, `categoryId`, `supplierId`, `stockStatus=low,out,in`, `archived`, sort `name,price,quantity,createdAt` |
-| POST | `/businesses/:bid/products` | With variants (default variant if none) and optional initial stock — Idem.; checks product limit |
-| GET | `/businesses/:bid/products/:id` | Incl. variants, stock, stats |
+| GET | `/businesses/:bid/products` | `q` (fuzzy name, exact SKU/barcode), `categoryId`, `supplierId`, `stockStatus=in,low,out`, `archived=true|false`, `sort=name|price|quantity|createdAt` (prefix `-` for descending); paged with `cursor` |
+| POST | `/businesses/:bid/products` | 1–100 variants (the first is the default). Optional `initialStock` per variant is recorded as an `INITIAL` movement at `purchaseCost` (not a cash purchase) — Idem.; checks the product limit (403 `PLAN_LIMIT_REACHED`); more than one variant needs Ent. `variants` (403 `FEATURE_NOT_IN_PLAN`); 409 `DUPLICATE_SKU` / `DUPLICATE_BARCODE` |
+| GET | `/businesses/:bid/products/:id` | Incl. variants, stock per variant and in total, price range. Cost fields only with `costs.read` |
 | PATCH | `/businesses/:bid/products/:id` | Version-checked |
 | POST | `/businesses/:bid/products/:id/archive` · `/unarchive` | Unarchive re-checks limit |
-| DELETE | `/businesses/:bid/products/:id` | Only if no history; else 409 → archive |
+| DELETE | `/businesses/:bid/products/:id` | Only if nothing but opening stock was recorded; otherwise 409 `HAS_HISTORY` → archive instead |
 | POST | `/businesses/:bid/products/:id/variants` | Ent. `variants` (beyond default) |
-| PATCH / DELETE | `/businesses/:bid/variants/:vid` | |
-| GET | `/businesses/:bid/variants/lookup?barcode=` | Barcode/SKU lookup |
-| CRUD | `/businesses/:bid/categories`, `/businesses/:bid/suppliers` | |
+| PATCH / DELETE | `/businesses/:bid/variants/:vid` | PATCH is version-checked and can archive (`isArchived`); changing `purchaseCost` needs `costs.read`. The default variant cannot be deleted; a variant with history cannot be deleted (409 `HAS_HISTORY`) |
+| GET | `/businesses/:bid/variants/lookup?code=` | Exact barcode or SKU → `{product, variantId}`; 404 if none |
+| GET/POST/PATCH/DELETE | `/businesses/:bid/categories[/:id]` | Names unique per business, case-insensitive (409 `DUPLICATE_NAME`). Deleting leaves its products uncategorised. POST is Idem. |
+| GET/POST/PATCH/DELETE | `/businesses/:bid/suppliers[/:id]` | Soft delete; past purchases keep the supplier name. POST is Idem. |
+
+Writes need `products.write`; reads need `products.read`.
 
 ### 2.5 Inventory
 | Method | Path | Notes |
 |---|---|---|
-| GET | `/businesses/:bid/inventory` | Stock levels with available/reserved/quarantine, value (costs.read) |
+| GET | `/businesses/:bid/inventory` | Stock levels with available/reserved/quarantine; average cost and value only with `costs.read` |
 | GET | `/businesses/:bid/inventory/low-stock` | |
 | GET | `/businesses/:bid/variants/:vid/movements` | Stock history (paged) |
-| POST | `/businesses/:bid/inventory/adjustments` | `{variantId, quantityDelta | countedQuantity, reason: DAMAGED|LOST|COUNT_CORRECTION|OTHER, notes}` — Idem., `inventory.adjust` |
-| POST | `/businesses/:bid/purchases` | Stock purchase (received purchase order, updates avg cost, optional supplier payment) — Idem. |
-| GET | `/businesses/:bid/purchases[/:id]` | |
-| GET | `/businesses/:bid/inventory/valuation` | |
+| POST | `/businesses/:bid/inventory/adjustments` | `{variantId, quantityDelta | countedQuantity (exactly one), reason: DAMAGED|LOST|COUNT_CORRECTION|FOUND|OTHER, notes?, occurredAt?}` — Idem., `inventory.adjust`. DAMAGED/LOST may only remove stock, FOUND only add (422 `BUSINESS_RULE_VIOLATION`); on-hand may not go below zero (422 `INSUFFICIENT_STOCK`). A count equal to the current stock records nothing (`movement: null`) |
+| POST | `/businesses/:bid/purchases` | Goods received: `{id?, supplierId?, receivedAt?, notes?, items[{variantId, quantity, unitCost}], payment?{amount, paymentMethodId, reference?}}` — Idem., needs `inventory.adjust` and `costs.read`. Adds stock, updates the moving weighted average cost, and makes the last unit cost the variant's default cost. Paying more than the total is 422. A payment is cash out, not an expense (FINANCIAL_RULES §4). All or nothing |
+| GET | `/businesses/:bid/purchases[/:id]` | Newest first, paged; `supplierId` filter |
+| GET | `/businesses/:bid/inventory/valuation` | `costs.read`. Σ on-hand × average cost. Variants with negative on-hand are excluded and counted in `variantsWithNegativeStock`; `variantsMissingCost` counts stock with zero cost; quarantine is reported separately |
+
+Every stock change goes through one function that writes the ledger row and the level together, so the sum of movements always equals the stock level (tested under concurrent requests). Concurrent requests that collide get 503 `TRY_AGAIN` with `Retry-After`; retry with the same Idempotency-Key.
 
 ### 2.6 Sales & orders
 | Method | Path | Notes |
@@ -195,6 +200,17 @@ All accept `from`, `to` (business dates) or `range=today|yesterday|this_week|thi
 | GET / PUT | `/businesses/:bid/notification-preferences` |
 
 ### 2.11 Files
+| Method | Path | Notes |
+|---|---|---|
+**Built in Phase 4 (local disk storage):**
+
+| Method | Path | Notes |
+|---|---|---|
+| POST | `/businesses/:bid/files/product-images` | Raw body with `Content-Type: image/jpeg|png|webp`, at most `UPLOAD_MAX_BYTES` (default 5 MB; 413 `PAYLOAD_TOO_LARGE`). The type is checked from the file's first bytes, not the header (415 `UNSUPPORTED_FILE_TYPE`). Needs `products.write`. Returns the file id to put in `imageFileId` |
+| GET | `/businesses/:bid/files/:id` | The bytes, with `ETag`, long private caching and `nosniff`. Only members of the business |
+
+**Planned for Phase 10 (cloud object storage, once credentials exist):** direct-to-storage uploads with signed URLs:
+
 | Method | Path | Notes |
 |---|---|---|
 | POST | `/businesses/:bid/files/upload-url` | `{purpose, mimeType, sizeBytes, sha256}` → signed PUT URL + fileId |

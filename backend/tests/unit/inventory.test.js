@@ -4,8 +4,9 @@ import { stockStatus, summarizeLevels } from '../../src/services/stockService.js
 import { sniffImage } from '../../src/services/fileService.js';
 
 describe('weighted average cost (FINANCIAL_RULES §4)', () => {
-  it('matches the worked example', () => {
+  it('matches the worked example (test vector inventory-01)', () => {
     expect(weightedAverage(10, '300.0000', 10, '360.0000').toFixed(4)).toBe('330.0000');
+    expect(weightedAverage(20, '330.0000', 7, '400.0000').toFixed(4)).toBe('348.1481'); // 9400 / 27
   });
   it('restarts at the new cost when stock is zero or negative', () => {
     expect(weightedAverage(0, '999', 5, '120.5000').toFixed(4)).toBe('120.5000');

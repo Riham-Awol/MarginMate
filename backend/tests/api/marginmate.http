@@ -137,3 +137,102 @@ Authorization: Bearer {{token}}
 Content-Type: application/json
 
 { "refreshToken": "{{refresh}}" }
+
+# ═══════════════ Phase 4: catalogue and inventory ═══════════════
+# Run "Create business" (or login + an existing business) first so {{businessId}} is set.
+# Every POST that creates something needs a fresh Idempotency-Key ({{$guid}} makes one).
+
+### Create a category
+# @name category
+POST {{base}}/businesses/{{businessId}}/categories
+Authorization: Bearer {{token}}
+Idempotency-Key: {{$guid}}
+Content-Type: application/json
+
+{ "name": "Dresses" }
+
+### Create a supplier
+# @name supplier
+POST {{base}}/businesses/{{businessId}}/suppliers
+Authorization: Bearer {{token}}
+Idempotency-Key: {{$guid}}
+Content-Type: application/json
+
+{ "name": "Merkato wholesale", "phone": "+251 911 000 000" }
+
+### Create a simple product with 10 units already in stock at 300 ETB each
+# @name product
+POST {{base}}/businesses/{{businessId}}/products
+Authorization: Bearer {{token}}
+Idempotency-Key: {{$guid}}
+Content-Type: application/json
+
+{
+  "name": "Habesha dress",
+  "categoryId": "{{category.response.body.data.id}}",
+  "supplierId": "{{supplier.response.body.data.id}}",
+  "variants": [
+    { "name": "Habesha dress", "sellingPrice": "1500.00", "purchaseCost": "300.0000", "initialStock": 10, "lowStockThreshold": 3, "barcode": "6291041500213" }
+  ]
+}
+
+@productId = {{product.response.body.data.id}}
+@variantId = {{product.response.body.data.variants[0].id}}
+
+### List products (search, low/out of stock, sort by quantity)
+GET {{base}}/businesses/{{businessId}}/products?q=dress&stockStatus=low,out&sort=-quantity
+Authorization: Bearer {{token}}
+
+### Find by barcode or SKU
+GET {{base}}/businesses/{{businessId}}/variants/lookup?code=6291041500213
+Authorization: Bearer {{token}}
+
+### Record a purchase: 10 more at 360 → average cost 330
+POST {{base}}/businesses/{{businessId}}/purchases
+Authorization: Bearer {{token}}
+Idempotency-Key: {{$guid}}
+Content-Type: application/json
+
+{
+  "supplierId": "{{supplier.response.body.data.id}}",
+  "items": [{ "variantId": "{{variantId}}", "quantity": 10, "unitCost": "360.0000" }]
+}
+
+### Remove 2 damaged units
+POST {{base}}/businesses/{{businessId}}/inventory/adjustments
+Authorization: Bearer {{token}}
+Idempotency-Key: {{$guid}}
+Content-Type: application/json
+
+{ "variantId": "{{variantId}}", "quantityDelta": -2, "reason": "DAMAGED", "notes": "Torn seam" }
+
+### Stock history of the variant
+GET {{base}}/businesses/{{businessId}}/variants/{{variantId}}/movements
+Authorization: Bearer {{token}}
+
+### Low stock, stock levels and stock value
+GET {{base}}/businesses/{{businessId}}/inventory/low-stock
+Authorization: Bearer {{token}}
+
+###
+GET {{base}}/businesses/{{businessId}}/inventory/valuation
+Authorization: Bearer {{token}}
+
+### Upload a product photo (JPEG/PNG/WebP, max 5 MB) — put a real photo next to this file
+# @name photo
+POST {{base}}/businesses/{{businessId}}/files/product-images
+Authorization: Bearer {{token}}
+Content-Type: image/jpeg
+
+< ./sample-photo.jpg
+
+### Attach the photo to the product (send the product's current version)
+PATCH {{base}}/businesses/{{businessId}}/products/{{productId}}
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "version": 1, "imageFileId": "{{photo.response.body.data.id}}" }
+
+### Archive the product (it has history, so it cannot be deleted)
+POST {{base}}/businesses/{{businessId}}/products/{{productId}}/archive
+Authorization: Bearer {{token}}

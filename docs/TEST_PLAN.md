@@ -51,6 +51,18 @@ Each test file starts from an empty, freshly seeded test database. Files run seq
 | Contract (real backend) | The app's own repositories against a running API: register (Amharic), create business with default payment methods, refresh, `/me`, invitations, wrong verification code, profile update, session restore via rotated token, change password, logout, old password rejected, login, logout-all | `mobile/test/contract/backend_contract_test.dart` (tag `contract`) |
 | Visual check (manual) | Screens rendered at 360×800 dp with the bundled fonts in English and Amharic; found and fixed: invitation button overflow, theme forcing full-width buttons, onboarding keeping the previous step's scroll position, "→" missing from the fonts | — |
 
+## 3a. Phase 4 test cases (products & inventory)
+
+| Area | Cases | File |
+|---|---|---|
+| Catalogue API (real Postgres) | Category CRUD and case-insensitive duplicate names; supplier soft delete; product create with variants and opening stock; SKU/barcode uniqueness; version conflicts; archive/unarchive with limit re-check; delete blocked by history; variants gated by plan; cost fields hidden without `costs.read`; list filters, search, sort and paging; barcode/SKU lookup; **Free product limit is race-safe** (5 concurrent creates, exactly the allowed number succeed); **other businesses' products, files and variants are not reachable (404)** | `backend/tests/integration/catalog.test.js` |
+| Inventory API (real Postgres) | Adjustments by delta and by count, reason direction rules, no negative stock; purchases: worked example 10 @ 300 + 10 @ 360 → average 330, value 6,600.00; rounding (100.5714); multi-line purchase; overpayment and unknown variant reject the whole purchase; history paging; low stock; **ledger Σ = stock level after 30 concurrent operations**; image upload: type checked from bytes, size limit, download only by members | `backend/tests/integration/inventory.test.js` |
+| Inventory rules (unit) | Weighted average incl. negative/zero starting stock and `inventory-01` vectors (330.0000, 348.1481), stock status, level summaries, image sniffing | `backend/tests/unit/inventory.test.js` |
+| Money in the app (unit) | Exact decimal parsing (0.1 + 0.2 = 0.3), rounding half away from zero like the server, line totals, margin %, input normalisation ("1,250" → 1250.00), formatting with separators | `mobile/test/core/money_test.dart` |
+| Catalogue cache (Drift) | Search by name/SKU/barcode (all words), filters by status/category/archived, **the same product in two downloads is stored once**, deleted products removed on refresh, sign-out clears the catalogue, **upgrading a v1 (Phase 3) database keeps data and adds the new tables** | `mobile/test/core/app_database_test.dart` |
+| Product flows (whole app, fake API) | First product with photo upload, cost and opening stock (exact request body, product id = Idempotency-Key, margin 35.0 %, low stock); search and filters **while offline**; stock adjustment reasons per direction, preview, refused over-removal, count mode; purchase totals with 4-decimal costs, overpayment and missing payment method caught before sending; staff see no costs, margins or edit/stock actions; variants explained on Free and sent with separate ids on Pro; barcode scan opens the product or starts a new one with the code; **every product screen at 360 dp in Amharic without overflow** | `mobile/test/features/products_test.dart` |
+| Contract (real backend) | The app's catalogue repository against the running API: image upload/download, category, idempotent product create, cache + barcode lookup, purchase → average 330 and value 6,600.00, adjustment and `INSUFFICIENT_STOCK`, history order, purchases list, `HAS_HISTORY` then archive | `mobile/test/contract/backend_contract_test.dart` |
+
 ## 4. Execution summary
 
 | Date | Phase | Command | Result |
@@ -64,6 +76,10 @@ Each test file starts from an empty, freshly seeded test database. Files run seq
 | 2026-12-17 | 3 | `flutter analyze` (Flutter 3.50.3) | No issues |
 | 2026-12-17 | 3 | `flutter test` | **37 passed, 1 skipped** (contract test needs a backend) |
 | 2026-12-17 | 3 | `MARGINMATE_API_URL=… flutter test --tags contract` against the local API | **1 passed** (19 real requests, statuses as expected) |
+| 2026-12-18 | 4 | Backend `npm run lint` / `npm test` | 0 problems / **12 files, 129 tests passed** |
+| 2026-12-18 | 4 | `dart format --set-exit-if-changed`, `flutter analyze` | Clean / no issues |
+| 2026-12-18 | 4 | `flutter test` | **57 passed, 2 skipped** (contract tests need a backend) |
+| 2026-12-18 | 4 | `MARGINMATE_API_URL=… flutter test --tags contract` against the local API | **2 passed** |
 
 ## 5. Not yet covered (scheduled)
 
@@ -71,4 +87,6 @@ Each test file starts from an empty, freshly seeded test database. Files run seq
 - Load/performance tests (Phase 9).
 - Building and running the APK on an emulator/phone: the Android SDK is not available in the development container used so far, so `flutter build apk` has not been run. Run section 10 of `docs/DEV_SETUP_WINDOWS.md` on your PC; mobile CI covers analyze + tests only.
 - Secure-storage plugin behaviour on a real device (tests use an in-memory token store).
-- Sync and finance-parity tests (Phases 6–8).
+- Sync and finance-parity tests (Phases 6–7).
+- Barcode scanning with a real camera and photo picking/compression on a real phone (tests replace the camera and picker).
+- Very large catalogues: the app downloads the whole catalogue on refresh (fine for small shops); incremental download arrives with sync in Phase 7.

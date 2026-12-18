@@ -56,6 +56,12 @@ Future<void> enter(WidgetTester tester, String key, String text) async {
 /// A valid 1×1 PNG.
 const _onePixelPng = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==';
 
+/// Taps the app bar's back arrow (works in any language).
+Future<void> back(WidgetTester tester) async {
+  await tester.tap(find.byType(BackButton).last);
+  await TestApp.settle(tester);
+}
+
 void main() {
   testWidgets('first product: empty state, create with photo, opening stock and cost, then margin and low-stock on the detail', (tester) async {
     final app = TestApp(
@@ -392,6 +398,52 @@ void main() {
     expect(find.text('New product'), findsOneWidget);
     final barcode = tester.widget<TextFormField>(find.byKey(const Key('productForm.barcode')));
     expect(barcode.controller!.text, '999000111');
+    await app.dispose(tester);
+  });
+
+  testWidgets('every product screen fits a 360 dp phone in Amharic (no overflow)', (tester) async {
+    final (app, catalog) = signedIn(
+      variants: true,
+      app: TestApp(
+        refreshToken: 'refresh-1',
+        overrides: [scannerViewProvider.overrideWithValue((_, _) => const ColoredBox(color: Colors.black))],
+      ),
+    );
+    await tester.runAsync(() => app.db.writeValue('app.locale', 'am'));
+    catalog.add(
+      productJson(
+        id: 'p1',
+        name: 'የሀበሻ ቀሚስ ከጥልፍ ጋር ረጅም ስም',
+        variants: [
+          variantJson(id: 'v1', productId: 'p1', name: 'ቀይ / ትልቅ', onHand: 2, threshold: 5, sku: 'HB-RED-L', barcode: '6291041500213'),
+          variantJson(id: 'v2', productId: 'p1', name: 'ሰማያዊ / ትንሽ', onHand: 0, isDefault: false, price: '12500.00'),
+        ],
+      ),
+    );
+    await app.pump(tester);
+    await TestApp.tap(tester, find.byIcon(Icons.inventory_2_outlined).last);
+    expect(find.byKey(const Key('product.p1')), findsOneWidget);
+    await TestApp.tap(tester, find.byKey(const Key('product.p1')));
+    expect(find.byKey(const Key('variant.v2')), findsOneWidget);
+    for (final (open, save) in [('product.adjust', 'adjust.save'), ('product.purchase', 'purchase.save'), ('product.edit', 'productForm.save')]) {
+      await TestApp.tap(tester, find.byKey(Key(open)));
+      await TestApp.reveal(tester, find.byKey(Key(save)));
+      await back(tester);
+      await TestApp.settle(tester);
+    }
+    await TestApp.tap(tester, find.byKey(const Key('variant.v1.history')));
+    await back(tester);
+    await TestApp.settle(tester);
+    await back(tester);
+    await TestApp.settle(tester);
+    await TestApp.tap(tester, find.byKey(const Key('products.add')));
+    await TestApp.tap(tester, find.byKey(const Key('productForm.hasVariants')));
+    await TestApp.reveal(tester, find.byKey(const Key('productForm.save')));
+    await back(tester);
+    await TestApp.settle(tester);
+    await TestApp.tap(tester, find.byKey(const Key('products.scan')));
+    expect(find.byKey(const Key('scan.code')), findsOneWidget);
+    expect(tester.takeException(), isNull);
     await app.dispose(tester);
   });
 }
