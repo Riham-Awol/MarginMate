@@ -376,3 +376,29 @@ export async function valuation(ctx) {
     variantsMissingCost: missingCost,
   };
 }
+
+/**
+ * Units added to and removed from sellable stock per calendar day in the business timezone, for the
+ * last `days` days including today. Left out: opening stock (goods the business already had, see
+ * FINANCIAL_RULES §4) and transfers between its own locations (the same goods both added and removed).
+ */
+export async function movementSummary(ctx, { days }) {
+  const tz = ctx.business.timezone;
+  const rows = await prisma.$queryRaw`
+    WITH span AS (
+      SELECT generate_series(today - (${days}::int - 1), today, interval '1 day')::date AS day
+      FROM (SELECT (now() AT TIME ZONE ${tz})::date AS today) t
+    ), moved AS (
+      SELECT (occurred_at AT TIME ZONE ${tz})::date AS day,
+             SUM(GREATEST(quantity, 0))::int AS added,
+             SUM(GREATEST(-quantity, 0))::int AS removed
+      FROM stock_movements
+      WHERE business_id = ${ctx.businessId}::uuid AND bucket = 'ON_HAND'
+        AND type NOT IN ('INITIAL', 'TRANSFER_IN', 'TRANSFER_OUT')
+        AND occurred_at >= now() - make_interval(days => ${days}::int + 1)
+      GROUP BY 1
+    )
+    SELECT to_char(span.day, 'YYYY-MM-DD') AS date, COALESCE(moved.added, 0) AS added, COALESCE(moved.removed, 0) AS removed
+    FROM span LEFT JOIN moved USING (day) ORDER BY span.day`;
+  return { timezone: tz, days: rows };
+}

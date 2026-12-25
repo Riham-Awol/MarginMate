@@ -168,7 +168,47 @@
     }
   },
   "dashboardEmptyTitle": "Your business at a glance",
-  "dashboardEmptyBody": "Sales, profit, expenses and stock will appear here once you add products and record sales.",
+  "dashboardEmptyBody": "Add your products to see your stock value, margins and graphs here.",
+  "possibleProfit": "Profit if all stock sells",
+  "averageMargin": "Average margin",
+  "averageMarginNote": "of the selling price, for stock on hand",
+  "itemsWithoutCost": "{count, plural, =1{1 item without a cost not counted} other{{count} items without a cost not counted}}",
+  "@itemsWithoutCost": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "stockMovementTitle": "Stock in and out",
+  "stockAdded": "Added",
+  "stockRemoved": "Removed",
+  "dayCount": "{days} days",
+  "@dayCount": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "lastDays": "Last {days} days",
+  "@lastDays": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "noMovementInPeriod": "Nothing came in or went out in this period. Purchases and stock changes you record will show here.",
+  "stockHealthTitle": "Stock health",
+  "stockValueByCategory": "Stock value by category",
+  "unitsByCategory": "Units by category",
+  "otherCategories": "Other categories",
+  "categoriesChartHint": "Put your products into two or more categories to compare them here.",
+  "marginByProduct": "Margin by product",
+  "highestMargin": "Highest",
+  "lowestMargin": "Lowest",
+  "salesChartsNote": "Sales and profit graphs will appear here once you can record sales in MarginMate.",
   "featureComingTitle": "{feature} is on its way",
   "@featureComingTitle": {
     "placeholders": {
@@ -466,8 +506,5 @@
   "errorFileTooLarge": "That photo is too large (5 MB at most).",
   "errorFeatureNotInPlan": "This feature isn't included in your plan.",
   "errorRuleViolation": "That isn't allowed here. Check the values and try again.",
-  "errorAlreadySaved": "This was already saved. Pull down to refresh.",
-  "lowStockTitle": "Low stock",
-  "seeAll": "See all",
-  "allStockedTitle": "Stock levels look good"
+  "errorAlreadySaved": "This was already saved. Pull down to refresh."
 }

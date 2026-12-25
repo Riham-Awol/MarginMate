@@ -259,3 +259,54 @@ describe('product images', () => {
     expect(attach.status).toBe(404);
   });
 });
+
+describe('movement summary', () => {
+  const summary = (s, query = '', who = s.owner) => api().get(`${base(s.business)}/inventory/movement-summary${query}`).set(auth(who));
+
+  it('totals units added and removed per day, with quiet days as zero and today last', async () => {
+    const s = await setup({ initialStock: 10 });
+    await adjust(s, { quantityDelta: -3, reason: 'LOST' });
+    await adjust(s, { quantityDelta: 2, reason: 'FOUND' });
+    await adjust(s, { quantityDelta: -1, reason: 'DAMAGED', occurredAt: new Date(Date.now() - 2 * 86_400_000).toISOString() });
+    await adjust(s, { quantityDelta: -1, reason: 'LOST', occurredAt: new Date(Date.now() - 40 * 86_400_000).toISOString() });
+
+    const res = await summary(s, '?days=7');
+    expect(res.status).toBe(200);
+    const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Addis_Ababa' }).format(new Date());
+    expect(res.body.data.timezone).toBe('Africa/Addis_Ababa');
+    expect(res.body.data.days).toHaveLength(7);
+    expect(res.body.data.days.at(-1)).toEqual({ date: today, added: 2, removed: 3 });
+    expect(res.body.data.days.at(-3)).toMatchObject({ added: 0, removed: 1 });
+    expect(res.body.data.days.at(-2)).toMatchObject({ added: 0, removed: 0 });
+    expect((await summary(s)).body.data.days).toHaveLength(30);
+  });
+
+  it('uses the business day, not the UTC day', async () => {
+    const s = await setup();
+    // 22:30 UTC is already the next day in Addis Ababa (UTC+3).
+    const utcDay = new Date(Date.now() - 3 * 86_400_000).toISOString().slice(0, 10);
+    const nextDay = new Date(Date.parse(utcDay) + 86_400_000).toISOString().slice(0, 10);
+    await adjust(s, { quantityDelta: 4, reason: 'FOUND', occurredAt: `${utcDay}T22:30:00.000Z` });
+    const { days } = (await summary(s, '?days=7')).body.data;
+    expect(days.filter((d) => d.added > 0)).toEqual([{ date: nextDay, added: 4, removed: 0 }]);
+  });
+
+  it('leaves out opening stock, transfers and other businesses, and staff may read it', async () => {
+    const s = await setup({ initialStock: 5 });
+    await adjust(s, { quantityDelta: 1, reason: 'FOUND' });
+    await adjust(await setup({ initialStock: 50 }), { quantityDelta: 7, reason: 'FOUND' });
+    const { locationId } = await prisma.stockLevel.findFirstOrThrow({ where: { variantId: s.variantId } });
+    await prisma.stockMovement.create({
+      data: { id: randomUUID(), businessId: s.business.id, variantId: s.variantId, locationId, type: 'TRANSFER_OUT', quantity: -2, quantityBefore: 6, quantityAfter: 4, referenceType: 'ADJUSTMENT', occurredAt: new Date() },
+    });
+    const staff = await addMember(s.business.id, 'STAFF');
+    const res = await summary(s, '?days=1', staff);
+    expect(res.body.data.days).toEqual([expect.objectContaining({ added: 1, removed: 0 })]);
+  });
+
+  it('rejects an unreasonable range', async () => {
+    const s = await setup();
+    expect((await summary(s, '?days=0')).status).toBe(400);
+    expect((await summary(s, '?days=1000')).status).toBe(400);
+  });
+});

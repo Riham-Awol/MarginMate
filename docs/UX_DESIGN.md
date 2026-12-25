@@ -17,6 +17,7 @@
 | `amber-50` | `#FEF4E2` | Warning badge background |
 | `red` (negative) | `#DC4545` | Loss, unpaid/overdue, out of stock, destructive |
 | `red-50` | `#FCE9E9` | Error badge background |
+| `chart-blue` | `#3E5C9A` | Graph bars with no good/bad meaning; distinguishable from emerald when colour-blind |
 | `text-primary` | `#14213D` | |
 | `text-secondary` | `#5B6478` | |
 | `border` | `#DDE2EC` | |

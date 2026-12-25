@@ -20,6 +20,9 @@ abstract final class AppColors {
   static const red700 = Color(0xFFB02E2E);
   static const red50 = Color(0xFFFCE9E9);
 
+  /// Graph bars that carry no good/bad meaning. Checked against [emerald] for colour-blind readers.
+  static const chartBlue = Color(0xFF3E5C9A);
+
   static const textPrimary = Color(0xFF14213D);
   static const textSecondary = Color(0xFF5B6478);
   static const border = Color(0xFFDDE2EC);

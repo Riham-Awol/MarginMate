@@ -373,7 +373,73 @@ class AppLocalizationsAm extends AppLocalizations {
 
   @override
   String get dashboardEmptyBody =>
-      'ምርቶችን ሲያክሉና ሽያጭ ሲመዘግቡ ሽያጭ፣ ትርፍ፣ ወጪና ዕቃ እዚህ ይታያሉ።';
+      'የክምችት ዋጋን፣ የትርፍ ህዳግንና ግራፎችን እዚህ ለማየት ምርቶችዎን ይጨምሩ።';
+
+  @override
+  String get possibleProfit => 'ሁሉም ክምችት ቢሸጥ የሚገኝ ትርፍ';
+
+  @override
+  String get averageMargin => 'አማካይ የትርፍ ህዳግ';
+
+  @override
+  String get averageMarginNote => 'ከመሸጫ ዋጋ፣ በእጅ ላለ ክምችት';
+
+  @override
+  String itemsWithoutCost(int count) {
+    return 'ወጪ የሌላቸው $count ዕቃዎች አልተቆጠሩም';
+  }
+
+  @override
+  String get stockMovementTitle => 'የገባና የወጣ ክምችት';
+
+  @override
+  String get stockAdded => 'የገባ';
+
+  @override
+  String get stockRemoved => 'የወጣ';
+
+  @override
+  String dayCount(int days) {
+    return '$days ቀናት';
+  }
+
+  @override
+  String lastDays(int days) {
+    return 'ያለፉት $days ቀናት';
+  }
+
+  @override
+  String get noMovementInPeriod =>
+      'በዚህ ጊዜ ውስጥ የገባ ወይም የወጣ ክምችት የለም። የሚመዘግቧቸው ግዢዎችና የክምችት ለውጦች እዚህ ይታያሉ።';
+
+  @override
+  String get stockHealthTitle => 'የክምችት ሁኔታ';
+
+  @override
+  String get stockValueByCategory => 'የክምችት ዋጋ በምድብ';
+
+  @override
+  String get unitsByCategory => 'የዕቃ ብዛት በምድብ';
+
+  @override
+  String get otherCategories => 'ሌሎች ምድቦች';
+
+  @override
+  String get categoriesChartHint =>
+      'እዚህ ለማነጻጸር ምርቶችዎን በሁለት ወይም ከዚያ በላይ ምድቦች ይመድቡ።';
+
+  @override
+  String get marginByProduct => 'የትርፍ ህዳግ በምርት';
+
+  @override
+  String get highestMargin => 'ከፍተኛ';
+
+  @override
+  String get lowestMargin => 'ዝቅተኛ';
+
+  @override
+  String get salesChartsNote =>
+      'በMarginMate ሽያጭ መመዝገብ ሲቻል የሽያጭና የትርፍ ግራፎች እዚህ ይታያሉ።';
 
   @override
   String featureComingTitle(String feature) {
@@ -982,13 +1048,4 @@ class AppLocalizationsAm extends AppLocalizations {
 
   @override
   String get errorAlreadySaved => 'ይህ አስቀድሞ ተቀምጧል። ለማደስ ወደ ታች ይጎትቱ።';
-
-  @override
-  String get lowStockTitle => 'ዝቅተኛ ክምችት';
-
-  @override
-  String get seeAll => 'ሁሉንም እይ';
-
-  @override
-  String get allStockedTitle => 'የክምችት መጠን ጥሩ ነው';
 }
