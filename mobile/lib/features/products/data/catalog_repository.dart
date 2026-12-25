@@ -125,6 +125,7 @@ class CatalogRepository {
   Future<void> renameCategory(String businessId, Category c, String name) async {
     await _api.patch<dynamic>('${_b(businessId)}/categories/${c.id}', body: {'version': c.version, 'name': name});
     await refreshCategories(businessId);
+    await refreshProducts(businessId); // cached products carry the category name
   }
 
   /// Products in the category become uncategorised.
@@ -151,11 +152,14 @@ class CatalogRepository {
       await _api.patch<dynamic>('${_b(businessId)}/suppliers/${existing.id}', body: {'version': existing.version, ...fields});
     }
     await refreshSuppliers(businessId);
+    if (existing != null && fields['name'] != existing.name) await refreshProducts(businessId); // cached products carry the name
   }
 
+  /// Its products lose the link and get a new version, so download them again.
   Future<void> deleteSupplier(String businessId, Supplier s) async {
     await _api.delete<dynamic>('${_b(businessId)}/suppliers/${s.id}');
     await refreshSuppliers(businessId);
+    await refreshProducts(businessId);
   }
 
   // ── Stock ──

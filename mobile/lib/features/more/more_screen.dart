@@ -8,6 +8,7 @@ import '../../core/theme/app_colors.dart';
 import '../../core/utils/error_messages.dart';
 import '../../shared/widgets/confirm_dialog.dart';
 import '../auth/application/session_controller.dart';
+import '../business/application/business_context.dart';
 import '../business/presentation/labels.dart';
 
 class MoreScreen extends ConsumerWidget {
@@ -60,6 +61,21 @@ class MoreScreen extends ConsumerWidget {
               title: Text(business.name),
               subtitle: Text('${roleLabel(l, business.role)} · ${business.baseCurrency}'),
             ),
+            ListTile(
+              key: const Key('more.categories'),
+              leading: const Icon(Icons.folder_outlined),
+              title: Text(l.categories),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => context.push('/more/categories'),
+            ),
+            if (ref.watch(permissionsProvider).contains('products.write'))
+              ListTile(
+                key: const Key('more.suppliers'),
+                leading: const Icon(Icons.local_shipping_outlined),
+                title: Text(l.suppliers),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => context.push('/more/suppliers'),
+              ),
             ListTile(
               key: const Key('more.paymentMethods'),
               leading: const Icon(Icons.account_balance_wallet_outlined),

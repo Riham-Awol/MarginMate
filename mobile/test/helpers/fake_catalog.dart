@@ -101,7 +101,17 @@ class FakeCatalog {
       }),
     );
     api.reply('GET', '$b/categories', FakeResponse.ok(categories));
-    api.reply('GET', '$b/suppliers', FakeResponse.ok(<Object>[]));
+    api.reply('GET', '$b/suppliers', FakeResponse.ok(suppliers));
+    const stamp = {'version': 1, 'updatedAt': '2026-12-17T10:00:00.000Z'};
+    api.on('POST', '$b/categories', (r) async {
+      if (categories.any((c) => c['name'] == r.body!['name'])) return FakeResponse.error(409, 'DUPLICATE_NAME');
+      categories.add({...r.body!, 'sortOrder': categories.length, 'productCount': 0, ...stamp});
+      return FakeResponse.ok(categories.last, status: 201);
+    });
+    api.on('POST', '$b/suppliers', (r) async {
+      suppliers.add({...r.body!, ...stamp});
+      return FakeResponse.ok(suppliers.last, status: 201);
+    });
     api.on(
       'GET',
       '$b/entitlements',
@@ -196,6 +206,7 @@ class FakeCatalog {
   final bool variantsFeature;
   final products = <String, Map<String, dynamic>>{};
   final categories = <Map<String, dynamic>>[];
+  final suppliers = <Map<String, dynamic>>[];
   final uploads = <String>[];
 
   /// 30 days ending 2026-12-25; tests fill in the days they need.

@@ -1106,7 +1106,7 @@ abstract class AppLocalizations {
   /// No description provided for @supplierLabel.
   ///
   /// In en, this message translates to:
-  /// **'Supplier'**
+  /// **'Vendor'**
   String get supplierLabel;
 
   /// No description provided for @noCategory.
@@ -1118,7 +1118,7 @@ abstract class AppLocalizations {
   /// No description provided for @noSupplier.
   ///
   /// In en, this message translates to:
-  /// **'No supplier'**
+  /// **'No vendor'**
   String get noSupplier;
 
   /// No description provided for @categories.
@@ -1130,7 +1130,7 @@ abstract class AppLocalizations {
   /// No description provided for @suppliers.
   ///
   /// In en, this message translates to:
-  /// **'Suppliers'**
+  /// **'Vendors'**
   String get suppliers;
 
   /// No description provided for @purchases.
@@ -1316,7 +1316,7 @@ abstract class AppLocalizations {
   /// No description provided for @purchaseCostHelp.
   ///
   /// In en, this message translates to:
-  /// **'What you pay the supplier for one. Used to work out profit.'**
+  /// **'What you pay the vendor for one. Used to work out profit.'**
   String get purchaseCostHelp;
 
   /// No description provided for @avgCost.
@@ -1754,7 +1754,7 @@ abstract class AppLocalizations {
   /// No description provided for @paidNowHelp.
   ///
   /// In en, this message translates to:
-  /// **'Money paid to the supplier. Leave empty if you will pay later.'**
+  /// **'Money paid to the vendor. Leave empty if you will pay later.'**
   String get paidNowHelp;
 
   /// No description provided for @paymentMethodLabel.
@@ -1796,7 +1796,7 @@ abstract class AppLocalizations {
   /// No description provided for @noPurchasesBody.
   ///
   /// In en, this message translates to:
-  /// **'Record stock you buy from suppliers to keep your costs and profit accurate.'**
+  /// **'Record stock you buy from vendors to keep your costs and profit accurate.'**
   String get noPurchasesBody;
 
   /// No description provided for @balanceDue.
@@ -1868,19 +1868,19 @@ abstract class AppLocalizations {
   /// No description provided for @addSupplier.
   ///
   /// In en, this message translates to:
-  /// **'Add supplier'**
+  /// **'Add vendor'**
   String get addSupplier;
 
   /// No description provided for @editSupplier.
   ///
   /// In en, this message translates to:
-  /// **'Edit supplier'**
+  /// **'Edit vendor'**
   String get editSupplier;
 
   /// No description provided for @supplierNameLabel.
   ///
   /// In en, this message translates to:
-  /// **'Supplier name'**
+  /// **'Vendor name'**
   String get supplierNameLabel;
 
   /// No description provided for @addressLabel.
@@ -1892,7 +1892,7 @@ abstract class AppLocalizations {
   /// No description provided for @noSuppliers.
   ///
   /// In en, this message translates to:
-  /// **'No suppliers yet'**
+  /// **'No vendors yet'**
   String get noSuppliers;
 
   /// No description provided for @noSuppliersBody.
@@ -1904,7 +1904,7 @@ abstract class AppLocalizations {
   /// No description provided for @deleteSupplierConfirm.
   ///
   /// In en, this message translates to:
-  /// **'Delete this supplier? Past purchases keep their name.'**
+  /// **'Delete this vendor? Past purchases keep their name.'**
   String get deleteSupplierConfirm;
 
   /// No description provided for @scanTitle.

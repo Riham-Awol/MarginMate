@@ -570,19 +570,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String get categoryLabel => 'Category';
 
   @override
-  String get supplierLabel => 'Supplier';
+  String get supplierLabel => 'Vendor';
 
   @override
   String get noCategory => 'No category';
 
   @override
-  String get noSupplier => 'No supplier';
+  String get noSupplier => 'No vendor';
 
   @override
   String get categories => 'Categories';
 
   @override
-  String get suppliers => 'Suppliers';
+  String get suppliers => 'Vendors';
 
   @override
   String get purchases => 'Purchases';
@@ -698,7 +698,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get purchaseCostHelp =>
-      'What you pay the supplier for one. Used to work out profit.';
+      'What you pay the vendor for one. Used to work out profit.';
 
   @override
   String get avgCost => 'Average cost';
@@ -936,7 +936,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get paidNowHelp =>
-      'Money paid to the supplier. Leave empty if you will pay later.';
+      'Money paid to the vendor. Leave empty if you will pay later.';
 
   @override
   String get paymentMethodLabel => 'Paid with';
@@ -961,7 +961,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get noPurchasesBody =>
-      'Record stock you buy from suppliers to keep your costs and profit accurate.';
+      'Record stock you buy from vendors to keep your costs and profit accurate.';
 
   @override
   String get balanceDue => 'Still to pay';
@@ -1017,26 +1017,26 @@ class AppLocalizationsEn extends AppLocalizations {
       'Delete this category? Its products will have no category.';
 
   @override
-  String get addSupplier => 'Add supplier';
+  String get addSupplier => 'Add vendor';
 
   @override
-  String get editSupplier => 'Edit supplier';
+  String get editSupplier => 'Edit vendor';
 
   @override
-  String get supplierNameLabel => 'Supplier name';
+  String get supplierNameLabel => 'Vendor name';
 
   @override
   String get addressLabel => 'Address';
 
   @override
-  String get noSuppliers => 'No suppliers yet';
+  String get noSuppliers => 'No vendors yet';
 
   @override
   String get noSuppliersBody => 'Save the people and shops you buy from.';
 
   @override
   String get deleteSupplierConfirm =>
-      'Delete this supplier? Past purchases keep their name.';
+      'Delete this vendor? Past purchases keep their name.';
 
   @override
   String get scanTitle => 'Scan a barcode';

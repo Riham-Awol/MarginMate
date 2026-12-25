@@ -19,7 +19,8 @@ analytics (Phase 6) and offline sync of changes (Phase 7) come next; their tabs 
   low-stock alert, SKU, barcode (type it or scan it). Variants such as size or colour on the Pro plan.
 - Product page: stock per variant, average cost and margin (owners and managers only), stock history.
 - Adjust stock (add, remove, physical count, with a reason), record purchases from suppliers
-  (updates average cost, optional payment), stock value, categories and suppliers.
+  (updates average cost, optional payment), stock value. Categories and vendors ("suppliers" in the
+  code and API) are managed from the Products and More tabs, or added inside a form.
 - Scan a barcode to open a product, or to start a new product with that code.
 - Changes (adding a product, adjusting stock…) need a connection for now; the app says so when
   offline. Saving them offline and sending later arrives with sync in Phase 7.
