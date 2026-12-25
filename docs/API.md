@@ -125,6 +125,7 @@ Writes need `products.write`; reads need `products.read`.
 |---|---|---|
 | GET | `/businesses/:bid/inventory` | Stock levels with available/reserved/quarantine; average cost and value only with `costs.read` |
 | GET | `/businesses/:bid/inventory/low-stock` | |
+| GET | `/businesses/:bid/inventory/movement-summary?days=30` | Units added and removed per day in the business timezone, today last (1–90 days). Opening stock and transfers between locations are left out. Feeds the Home graph |
 | GET | `/businesses/:bid/variants/:vid/movements` | Stock history (paged) |
 | POST | `/businesses/:bid/inventory/adjustments` | `{variantId, quantityDelta | countedQuantity (exactly one), reason: DAMAGED|LOST|COUNT_CORRECTION|FOUND|OTHER, notes?, occurredAt?}` — Idem., `inventory.adjust`. DAMAGED/LOST may only remove stock, FOUND only add (422 `BUSINESS_RULE_VIOLATION`); on-hand may not go below zero (422 `INSUFFICIENT_STOCK`). A count equal to the current stock records nothing (`movement: null`) |
 | POST | `/businesses/:bid/purchases` | Goods received: `{id?, supplierId?, receivedAt?, notes?, items[{variantId, quantity, unitCost}], payment?{amount, paymentMethodId, reference?}}` — Idem., needs `inventory.adjust` and `costs.read`. Adds stock, updates the moving weighted average cost, and makes the last unit cost the variant's default cost. Paying more than the total is 422. A payment is cash out, not an expense (FINANCIAL_RULES §4). All or nothing |

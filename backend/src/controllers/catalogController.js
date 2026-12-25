@@ -50,6 +50,7 @@ export const listInventory = async (req, res) => sendPage(res, await inventory.l
 export const lowStock = async (req, res) => sendPage(res, await inventory.listInventory(req.ctx, req.valid.query, { lowOnly: true }));
 export const listMovements = async (req, res) => sendPage(res, await inventory.listMovements(req.ctx, req.valid.params.variantId, req.valid.query));
 export const valuation = async (req, res) => send(res, 200, await inventory.valuation(req.ctx));
+export const movementSummary = async (req, res) => send(res, 200, await inventory.movementSummary(req.ctx, req.valid.query));
 export const adjustStock = createIdem('stock.adjust', (tx, req) => inventory.adjustStock(tx, req.ctx, req.auth.userId, req.valid.body, requestMeta(req)));
 export const createPurchase = createIdem('purchase.create', (tx, req) => inventory.createPurchase(tx, req.ctx, req.auth.userId, req.valid.body, requestMeta(req)));
 export const listPurchases = async (req, res) => sendPage(res, await inventory.listPurchases(req.ctx, req.valid.query));

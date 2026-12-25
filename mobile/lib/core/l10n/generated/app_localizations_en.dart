@@ -382,7 +382,79 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get dashboardEmptyBody =>
-      'Sales, profit, expenses and stock will appear here once you add products and record sales.';
+      'Add your products to see your stock value, margins and graphs here.';
+
+  @override
+  String get possibleProfit => 'Profit if all stock sells';
+
+  @override
+  String get averageMargin => 'Average margin';
+
+  @override
+  String get averageMarginNote => 'of the selling price, for stock on hand';
+
+  @override
+  String itemsWithoutCost(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count items without a cost not counted',
+      one: '1 item without a cost not counted',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get stockMovementTitle => 'Stock in and out';
+
+  @override
+  String get stockAdded => 'Added';
+
+  @override
+  String get stockRemoved => 'Removed';
+
+  @override
+  String dayCount(int days) {
+    return '$days days';
+  }
+
+  @override
+  String lastDays(int days) {
+    return 'Last $days days';
+  }
+
+  @override
+  String get noMovementInPeriod =>
+      'Nothing came in or went out in this period. Purchases and stock changes you record will show here.';
+
+  @override
+  String get stockHealthTitle => 'Stock health';
+
+  @override
+  String get stockValueByCategory => 'Stock value by category';
+
+  @override
+  String get unitsByCategory => 'Units by category';
+
+  @override
+  String get otherCategories => 'Other categories';
+
+  @override
+  String get categoriesChartHint =>
+      'Put your products into two or more categories to compare them here.';
+
+  @override
+  String get marginByProduct => 'Margin by product';
+
+  @override
+  String get highestMargin => 'Highest';
+
+  @override
+  String get lowestMargin => 'Lowest';
+
+  @override
+  String get salesChartsNote =>
+      'Sales and profit graphs will appear here once you can record sales in MarginMate.';
 
   @override
   String featureComingTitle(String feature) {
@@ -1037,13 +1109,4 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get errorAlreadySaved =>
       'This was already saved. Pull down to refresh.';
-
-  @override
-  String get lowStockTitle => 'Low stock';
-
-  @override
-  String get seeAll => 'See all';
-
-  @override
-  String get allStockedTitle => 'Stock levels look good';
 }

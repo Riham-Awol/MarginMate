@@ -776,8 +776,122 @@ abstract class AppLocalizations {
   /// No description provided for @dashboardEmptyBody.
   ///
   /// In en, this message translates to:
-  /// **'Sales, profit, expenses and stock will appear here once you add products and record sales.'**
+  /// **'Add your products to see your stock value, margins and graphs here.'**
   String get dashboardEmptyBody;
+
+  /// No description provided for @possibleProfit.
+  ///
+  /// In en, this message translates to:
+  /// **'Profit if all stock sells'**
+  String get possibleProfit;
+
+  /// No description provided for @averageMargin.
+  ///
+  /// In en, this message translates to:
+  /// **'Average margin'**
+  String get averageMargin;
+
+  /// No description provided for @averageMarginNote.
+  ///
+  /// In en, this message translates to:
+  /// **'of the selling price, for stock on hand'**
+  String get averageMarginNote;
+
+  /// No description provided for @itemsWithoutCost.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 item without a cost not counted} other{{count} items without a cost not counted}}'**
+  String itemsWithoutCost(int count);
+
+  /// No description provided for @stockMovementTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Stock in and out'**
+  String get stockMovementTitle;
+
+  /// No description provided for @stockAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'Added'**
+  String get stockAdded;
+
+  /// No description provided for @stockRemoved.
+  ///
+  /// In en, this message translates to:
+  /// **'Removed'**
+  String get stockRemoved;
+
+  /// No description provided for @dayCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{days} days'**
+  String dayCount(int days);
+
+  /// No description provided for @lastDays.
+  ///
+  /// In en, this message translates to:
+  /// **'Last {days} days'**
+  String lastDays(int days);
+
+  /// No description provided for @noMovementInPeriod.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing came in or went out in this period. Purchases and stock changes you record will show here.'**
+  String get noMovementInPeriod;
+
+  /// No description provided for @stockHealthTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Stock health'**
+  String get stockHealthTitle;
+
+  /// No description provided for @stockValueByCategory.
+  ///
+  /// In en, this message translates to:
+  /// **'Stock value by category'**
+  String get stockValueByCategory;
+
+  /// No description provided for @unitsByCategory.
+  ///
+  /// In en, this message translates to:
+  /// **'Units by category'**
+  String get unitsByCategory;
+
+  /// No description provided for @otherCategories.
+  ///
+  /// In en, this message translates to:
+  /// **'Other categories'**
+  String get otherCategories;
+
+  /// No description provided for @categoriesChartHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Put your products into two or more categories to compare them here.'**
+  String get categoriesChartHint;
+
+  /// No description provided for @marginByProduct.
+  ///
+  /// In en, this message translates to:
+  /// **'Margin by product'**
+  String get marginByProduct;
+
+  /// No description provided for @highestMargin.
+  ///
+  /// In en, this message translates to:
+  /// **'Highest'**
+  String get highestMargin;
+
+  /// No description provided for @lowestMargin.
+  ///
+  /// In en, this message translates to:
+  /// **'Lowest'**
+  String get lowestMargin;
+
+  /// No description provided for @salesChartsNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Sales and profit graphs will appear here once you can record sales in MarginMate.'**
+  String get salesChartsNote;
 
   /// No description provided for @featureComingTitle.
   ///
@@ -1918,24 +2032,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This was already saved. Pull down to refresh.'**
   String get errorAlreadySaved;
-
-  /// No description provided for @lowStockTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Low stock'**
-  String get lowStockTitle;
-
-  /// No description provided for @seeAll.
-  ///
-  /// In en, this message translates to:
-  /// **'See all'**
-  String get seeAll;
-
-  /// No description provided for @allStockedTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Stock levels look good'**
-  String get allStockedTitle;
 }
 
 class _AppLocalizationsDelegate

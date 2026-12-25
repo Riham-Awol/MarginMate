@@ -116,6 +116,7 @@ class FakeCatalog {
         {'id': 'pm-cash', 'name': 'Cash', 'type': 'CASH', 'isActive': true, 'sortOrder': 0, 'version': 1, 'updatedAt': '2026-12-17T10:00:00.000Z'},
       ]),
     );
+    api.on('GET', '$b/inventory/movement-summary', (_) async => FakeResponse.ok({'timezone': 'Africa/Addis_Ababa', 'days': movementDays}));
     api.on('POST', '$b/products', (r) async {
       final body = r.body!;
       final id = body['id'] as String;
@@ -196,6 +197,11 @@ class FakeCatalog {
   final products = <String, Map<String, dynamic>>{};
   final categories = <Map<String, dynamic>>[];
   final uploads = <String>[];
+
+  /// 30 days ending 2026-12-25; tests fill in the days they need.
+  final movementDays = <Map<String, dynamic>>[
+    for (var i = 29; i >= 0; i--) {'date': DateTime.utc(2026, 12, 25 - i).toIso8601String().substring(0, 10), 'added': 0, 'removed': 0},
+  ];
   String role = 'OWNER';
   List<String>? permissions;
 

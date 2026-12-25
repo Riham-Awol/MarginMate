@@ -49,6 +49,9 @@ export const purchaseBody = z
 
 export const listPurchasesQuery = paginationQuery.extend({ supplierId: uuid.optional() });
 export const movementsQuery = paginationQuery;
+export const movementSummaryQuery = z.object({
+  days: z.coerce.number().int().min(1).max(90).default(30).openapi({ description: 'Days to cover, ending today in the business timezone' }),
+});
 export const inventoryQuery = paginationQuery.extend({
   stockStatus: z
     .string()
@@ -114,6 +117,19 @@ export const ValuationSchema = z
     variantsMissingCost: z.number().int(),
   })
   .openapi('InventoryValuation');
+
+export const MovementSummarySchema = z
+  .object({
+    timezone: z.string(),
+    days: z.array(
+      z.object({
+        date: z.string().openapi({ example: '2026-12-25' }),
+        added: z.number().int().openapi({ description: 'Units that came in: purchases, returns, found, counted up. Opening stock is not included' }),
+        removed: z.number().int().openapi({ description: 'Units that went out, as a positive number: sales, damaged, lost, counted down' }),
+      }),
+    ),
+  })
+  .openapi('StockMovementSummary');
 
 export const PurchaseSchema = z
   .object({
