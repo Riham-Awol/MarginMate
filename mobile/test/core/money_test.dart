@@ -31,6 +31,7 @@ void main() {
       expect(Fixed.parse('100').marginPercentAgainst(Fixed.parse('150')), '-50.0');
       expect(Fixed.parse('100').marginPercentAgainst(Fixed.parse('99.99')), '0.0');
       expect(Fixed.zero.marginPercentAgainst(Fixed.parse('10')), isNull);
+      expect(Fixed.parse('900').marginPercentAgainst(Fixed.zero), isNull, reason: 'no cost entered yet, not a 100% margin');
     });
 
     test('comparisons', () {
