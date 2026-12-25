@@ -168,7 +168,7 @@ The Flutter app gets its API URL at build time:
 ```powershell
 flutter run --dart-define=API_BASE_URL=http://10.0.2.2:4000/api/v1
 ```
-`10.0.2.2` is how the Android **emulator** reaches `localhost` on your PC. For a **real phone** on the same Wi-Fi, use your PC's LAN IP (find it with `ipconfig`, e.g. `http://192.168.1.20:4000/api/v1`) and allow Node through Windows Firewall when prompted.
+`10.0.2.2` is how the Android **emulator** reaches `localhost` on your PC. For a **real phone**, use USB and `adb reverse` (section 10): debug builds refuse plain HTTP to any other address, including your PC's Wi-Fi address.
 
 ## 9. Verification checklist
 
@@ -205,6 +205,8 @@ adb reverse tcp:4000 tcp:4000
 flutter run --dart-define=API_BASE_URL=http://localhost:4000/api/v1
 ```
 `adb reverse` makes the phone's `localhost:4000` reach your PC. (`adb` is in `%LOCALAPPDATA%\Android\Sdk\platform-tools`; add that folder to PATH if the command isn't found.)
+
+To try the app without building it, install the APK that CI builds: [TRY_ON_PHONE.md](TRY_ON_PHONE.md).
 
 Run the app's checks:
 ```powershell

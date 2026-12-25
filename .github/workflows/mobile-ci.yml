@@ -5,6 +5,11 @@ on:
     paths: ['mobile/**', '.github/workflows/mobile-ci.yml']
   pull_request:
     paths: ['mobile/**', '.github/workflows/mobile-ci.yml']
+  workflow_dispatch:
+    inputs:
+      api_base_url:
+        description: 'Backend URL built into the APK: https://<host>/api/v1, or the default for a PC over USB'
+        default: 'http://localhost:4000/api/v1'
 
 permissions:
   contents: read
@@ -31,3 +36,45 @@ jobs:
       - run: dart format --line-length 160 --output=none --set-exit-if-changed lib/app lib/core/routing lib/core/utils lib/core/connectivity lib/features lib/shared lib/main.dart test
       - run: flutter analyze
       - run: flutter test
+
+  # Installable debug APK for trying the app on a phone: docs/TRY_ON_PHONE.md
+  debug-apk:
+    # A pull request's branch is built by its pull_request run, not a second time on push.
+    if: github.event_name != 'push' || github.ref_name == github.event.repository.default_branch
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: mobile
+    env:
+      # `localhost` is the phone itself; `adb reverse` forwards it to the backend on the PC.
+      API_BASE_URL: ${{ inputs.api_base_url || 'http://localhost:4000/api/v1' }}
+    steps:
+      - name: Check the backend URL
+        working-directory: .
+        run: |
+          case "$API_BASE_URL" in
+            https://?*|http://localhost:*|http://10.0.2.2:*) ;;
+            *) echo "::error::The app only allows plain HTTP to localhost and 10.0.2.2. Use an https:// address."; exit 1 ;;
+          esac
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+          # Maven Central rate-limits GitHub's shared machines, so don't download everything each time.
+          cache: gradle
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: 3.50.3
+          cache: true
+      - run: flutter pub get
+      # Phone processors only (no x86), to keep the download smaller.
+      - run: flutter build apk --debug --target-platform android-arm,android-arm64 --dart-define="API_BASE_URL=$API_BASE_URL"
+      - run: mv build/app/outputs/flutter-apk/app-debug.apk build/marginmate-debug.apk
+      - uses: actions/upload-artifact@v7
+        with:
+          path: mobile/build/marginmate-debug.apk
+          archive: false # a plain .apk, not a zip
+          if-no-files-found: error
+          retention-days: 30

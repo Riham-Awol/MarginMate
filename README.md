@@ -34,6 +34,7 @@ marginmate/
 | [Roadmap](docs/ROADMAP.md) | Phase plan for a solo developer |
 | [Risks](docs/RISKS.md) | Risk register and mitigations |
 | [Windows setup](docs/DEV_SETUP_WINDOWS.md) | Development environment on Windows 11 |
+| [Try it on a phone](docs/TRY_ON_PHONE.md) | Install the debug APK and check it by hand |
 | [Test plan](docs/TEST_PLAN.md) | Test strategy, cases and execution results |
 | [Progress](docs/PROGRESS.md) | Completed work, open decisions |
 

@@ -85,7 +85,7 @@ Each test file starts from an empty, freshly seeded test database. Files run seq
 
 - SMTP delivery against a real provider (Phase 10; code path exists, console/memory transports tested).
 - Load/performance tests (Phase 9).
-- Building and running the APK on an emulator/phone: the Android SDK is not available in the development container used so far, so `flutter build apk` has not been run. Run section 10 of `docs/DEV_SETUP_WINDOWS.md` on your PC; mobile CI covers analyze + tests only.
+- Running the app on a phone: mobile CI builds a debug APK (`debug-apk` job), but nobody has recorded a run on a real device yet. Follow the checklist in [TRY_ON_PHONE.md](TRY_ON_PHONE.md).
 - Secure-storage plugin behaviour on a real device (tests use an in-memory token store).
 - Sync and finance-parity tests (Phases 6–7).
 - Barcode scanning with a real camera and photo picking/compression on a real phone (tests replace the camera and picker).
