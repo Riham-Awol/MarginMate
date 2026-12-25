@@ -51,6 +51,15 @@ or put the API behind HTTPS. Release builds are HTTPS-only.
 In development the backend prints emails (with their 6-digit codes) in its terminal
 (`EMAIL_TRANSPORT=console`).
 
+## Web app (iPhone)
+The same app runs in a browser and can be added to an iPhone's Home Screen; hosting is in `docs/DEPLOYMENT.md`.
+```powershell
+flutter build web --no-web-resources-cdn --dart-define=API_BASE_URL=/api/v1
+```
+`web/sqlite3.wasm` and `web/drift_worker.js` are release files of the `sqlite3` and `drift` packages. When either
+version changes in `pubspec.lock`, replace them from https://github.com/simolus3/sqlite3.dart/releases and
+https://github.com/simolus3/drift/releases.
+
 ## Tests
 ```powershell
 flutter analyze

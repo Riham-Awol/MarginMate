@@ -36,6 +36,8 @@ jobs:
       - run: dart format --line-length 160 --output=none --set-exit-if-changed lib/app lib/core/routing lib/core/utils lib/core/connectivity lib/features lib/shared lib/main.dart test
       - run: flutter analyze
       - run: flutter test
+      # The hosted web app (scripts/vercel-build.sh, docs/DEPLOYMENT.md) must keep compiling.
+      - run: flutter build web --release --no-web-resources-cdn --dart-define=API_BASE_URL=/api/v1
 
   # Installable debug APK for trying the app on a phone: docs/TRY_ON_PHONE.md
   debug-apk:

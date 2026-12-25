@@ -1,3 +1,5 @@
+import 'package:flutter/foundation.dart' show kIsWeb;
+
 import '../../../core/config/app_config.dart';
 import '../../../core/db/app_database.dart';
 import '../../../core/network/api_client.dart';
@@ -164,7 +166,10 @@ class AuthRepository {
   void _registerDeviceQuietly() {
     () async {
       try {
-        await _api.post<void>('/me/devices', body: {'deviceId': await _api.tokens.deviceId(), 'platform': 'android', 'appVersion': AppConfig.appVersion});
+        await _api.post<void>(
+          '/me/devices',
+          body: {'deviceId': await _api.tokens.deviceId(), 'platform': kIsWeb ? 'web' : 'android', 'appVersion': AppConfig.appVersion},
+        );
       } on Object {
         // Not critical for using the app.
       }

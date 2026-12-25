@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:uuid/uuid.dart';
 
@@ -13,7 +14,7 @@ abstract interface class TokenStore {
   Future<String> deviceId();
 }
 
-/// Android Keystore-backed storage (encrypted at rest).
+/// Android Keystore-backed storage (encrypted at rest). In the browser, encrypted in the site's local storage.
 class SecureTokenStore implements TokenStore {
   SecureTokenStore([FlutterSecureStorage? storage]) : _storage = storage ?? const FlutterSecureStorage();
 
@@ -36,7 +37,7 @@ class SecureTokenStore implements TokenStore {
     if (_deviceIdCache != null) return _deviceIdCache!;
     var id = await _storage.read(key: _deviceKey);
     if (id == null) {
-      id = 'android-${const Uuid().v4()}';
+      id = '${kIsWeb ? 'web' : 'android'}-${const Uuid().v4()}';
       await _storage.write(key: _deviceKey, value: id);
     }
     return _deviceIdCache = id;

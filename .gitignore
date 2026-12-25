@@ -42,3 +42,6 @@ mobile/ios/.symlinks/
 # Local uploaded files (development)
 backend/storage/
 backend/.test-storage/
+
+# Vercel (local build output)
+.vercel/

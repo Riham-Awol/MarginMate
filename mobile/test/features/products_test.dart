@@ -389,6 +389,38 @@ void main() {
     await app.dispose(tester);
   });
 
+  testWidgets('scanning into the product form: a code reported twice keeps the form and what was typed', (tester) async {
+    late void Function(String) scan;
+    final app = TestApp(
+      refreshToken: 'refresh-1',
+      overrides: [
+        scannerViewProvider.overrideWithValue((context, onCode) {
+          scan = onCode;
+          return const ColoredBox(color: Colors.black);
+        }),
+      ],
+    );
+    signedIn(app: app);
+    await app.pump(tester);
+    await openProducts(tester);
+    await TestApp.tap(tester, find.byKey(const Key('products.add')));
+    await tester.enterText(find.byKey(const Key('productForm.name')), 'Vanilla perfume');
+    await TestApp.reveal(tester, find.byKey(const Key('productForm.barcode')));
+    await TestApp.settle(tester);
+    await TestApp.tap(tester, find.byIcon(Icons.qr_code_scanner));
+    scan('6291041500213');
+    scan('6291041500213');
+    await TestApp.settle(tester);
+
+    expect(find.text('New product'), findsOneWidget);
+    final barcode = tester.widget<TextFormField>(find.byKey(const Key('productForm.barcode')));
+    expect(barcode.controller!.text, '6291041500213');
+    await tester.drag(find.byKey(const Key('productForm.barcode')), const Offset(0, 2000)); // back to the top
+    await TestApp.settle(tester);
+    expect(find.text('Vanilla perfume'), findsOneWidget);
+    await app.dispose(tester);
+  });
+
   testWidgets('scanning: a known code opens the product; an unknown one offers to add it with the code filled in', (tester) async {
     late void Function(String) scan;
     final app = TestApp(
