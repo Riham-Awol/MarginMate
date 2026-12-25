@@ -18,6 +18,7 @@ import '../../../shared/widgets/primary_button.dart';
 import '../../business/application/business_context.dart';
 import '../application/catalog_providers.dart';
 import '../data/models.dart';
+import 'catalog_pickers.dart';
 import 'product_widgets.dart';
 
 final _activePaymentMethodsProvider = StreamProvider.autoDispose<List<PaymentMethod>>((ref) {
@@ -163,7 +164,6 @@ class _PurchaseFormScreenState extends ConsumerState<PurchaseFormScreen> with As
     final theme = Theme.of(context);
     final business = ref.watch(activeBusinessProvider);
     if (business == null) return const SizedBox.shrink();
-    final suppliers = ref.watch(suppliersProvider).value ?? const [];
     final methods = ref.watch(_activePaymentMethodsProvider).value ?? const [];
     final currency = business.baseCurrency;
     final v = Validators(l);
@@ -196,21 +196,11 @@ class _PurchaseFormScreenState extends ConsumerState<PurchaseFormScreen> with As
                   MessageBanner(key: const Key('purchase.error'), message: error!, tone: BannerTone.error),
                   const SizedBox(height: Space.lg),
                 ],
-                Text(l.supplierLabel, style: theme.textTheme.labelLarge),
-                const SizedBox(height: 6),
-                DropdownButtonFormField<String?>(
+                SupplierPicker(
                   key: const Key('purchase.supplier'),
-                  initialValue: suppliers.any((s) => s.id == _supplierId) ? _supplierId : null,
-                  isExpanded: true,
-                  items: [
-                    DropdownMenuItem<String?>(value: null, child: Text(l.noSupplier)),
-                    for (final s in suppliers)
-                      DropdownMenuItem<String?>(
-                        value: s.id,
-                        child: Text(s.name, overflow: TextOverflow.ellipsis),
-                      ),
-                  ],
+                  value: _supplierId,
                   onChanged: (id) => setState(() => _supplierId = id),
+                  canAdd: ref.watch(permissionsProvider).contains('products.write'),
                 ),
                 const SizedBox(height: Space.xl),
                 Text(l.itemsTitle, style: theme.textTheme.titleMedium),

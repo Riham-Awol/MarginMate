@@ -162,6 +162,19 @@ void main() {
     expect(history.items.map((m) => m.type), ['DAMAGED', 'PURCHASE', 'INITIAL'], reason: 'damage has its own movement type');
     expect((await repo.purchases(b)).items.single.poNumber, purchase.poNumber);
 
+    // Renaming or deleting a category or vendor reaches the cached product, which stays editable.
+    final vendorId = uuid.v4();
+    await repo.saveSupplier(b, id: vendorId, fields: {'name': 'Merkato Textiles', 'phone': null});
+    await repo.updateProduct(b, productId, {'version': product.version, 'supplierId': vendorId});
+    await repo.renameCategory(b, (await repo.watchCategories(b).first).single, 'Gowns');
+    await repo.saveSupplier(b, existing: (await repo.watchSuppliers(b).first).single, id: vendorId, fields: {'name': 'Addis Textiles'});
+    var cached = (await repo.watchProduct(productId).first)!;
+    expect((cached.categoryName, cached.supplierName), ('Gowns', 'Addis Textiles'));
+    await repo.deleteSupplier(b, (await repo.watchSuppliers(b).first).single);
+    cached = (await repo.watchProduct(productId).first)!;
+    expect(cached.supplierId, isNull);
+    await repo.updateProduct(b, productId, {'version': cached.version, 'name': 'Contract gown'});
+
     // History blocks deletion; archive instead.
     await expectLater(repo.deleteProduct(b, productId), throwsA(isA<ApiException>().having((e) => e.code, 'code', 'HAS_HISTORY')));
     expect((await repo.setArchived(b, productId, archived: true)).isArchived, isTrue);

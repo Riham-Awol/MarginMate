@@ -341,6 +341,9 @@ void main() {
     await app.pump(tester);
     await openProducts(tester);
     expect(find.byKey(const Key('products.add')), findsNothing);
+    expect(find.byKey(const Key('products.categories')), findsOneWidget);
+    expect(find.byKey(const Key('products.suppliers')), findsNothing);
+    expect(find.byKey(const Key('products.menu')), findsNothing);
 
     await TestApp.tap(tester, find.byKey(const Key('product.p1')));
     expect(find.text('ETB 500.00'), findsOneWidget);
@@ -349,6 +352,75 @@ void main() {
     expect(find.byKey(const Key('product.edit')), findsNothing);
     expect(find.byKey(const Key('product.adjust')), findsNothing);
     expect(find.byKey(const Key('product.purchase')), findsNothing);
+    await app.dispose(tester);
+  });
+
+  testWidgets('categories and vendors can be registered from the Products tab and from More', (tester) async {
+    final (app, catalog) = signedIn();
+    await app.pump(tester);
+    await openProducts(tester);
+
+    await TestApp.tap(tester, find.byKey(const Key('products.categories')));
+    await TestApp.tap(tester, find.byKey(const Key('categories.add')));
+    await tester.enterText(find.byKey(const Key('nameDialog.field')), 'Dresses');
+    await TestApp.tap(tester, find.byKey(const Key('nameDialog.save')));
+    expect(find.text('Dresses'), findsOneWidget);
+    await back(tester);
+
+    await TestApp.tap(tester, find.byKey(const Key('products.suppliers')));
+    await TestApp.tap(tester, find.byKey(const Key('suppliers.add')));
+    await enter(tester, 'supplierForm.name', 'Merkato Textiles');
+    await TestApp.tap(tester, find.byKey(const Key('supplierForm.save')));
+    expect(find.text('Merkato Textiles'), findsOneWidget);
+    expect(catalog.suppliers.single['name'], 'Merkato Textiles');
+    await back(tester);
+
+    await TestApp.tap(tester, find.text('More').last);
+    await TestApp.tap(tester, find.byKey(const Key('more.categories')));
+    expect(find.text('Dresses'), findsOneWidget);
+    await back(tester);
+    await TestApp.tap(tester, find.byKey(const Key('more.suppliers')));
+    expect(find.text('Merkato Textiles'), findsOneWidget);
+    await back(tester);
+    expect(find.byKey(const Key('more.suppliers')), findsOneWidget, reason: 'back returns to More, not Products');
+    await app.dispose(tester);
+  });
+
+  testWidgets('a category and a vendor added inside the product form are selected and saved with the product', (tester) async {
+    final (app, catalog) = signedIn();
+    catalog.categories.add({'id': 'c-shoes', 'name': 'Shoes', 'sortOrder': 0, 'productCount': 0, 'version': 1, 'updatedAt': '2026-12-17T10:00:00.000Z'});
+    await app.pump(tester);
+    await openProducts(tester);
+    await TestApp.tap(tester, find.byKey(const Key('products.add')));
+    await enter(tester, 'productForm.name', 'Red dress');
+
+    // A name that is taken is explained and changes nothing.
+    await TestApp.tap(tester, find.text('Add category'));
+    await tester.enterText(find.byKey(const Key('nameDialog.field')), 'Shoes');
+    await TestApp.tap(tester, find.byKey(const Key('nameDialog.save')), settleAfter: false);
+    await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50)));
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(find.byType(SnackBar), findsOneWidget);
+    await tester.pump(const Duration(seconds: 10));
+    await TestApp.settle(tester);
+    expect(find.text('No category'), findsOneWidget);
+
+    await TestApp.tap(tester, find.text('Add category'));
+    await tester.enterText(find.byKey(const Key('nameDialog.field')), 'Dresses');
+    await TestApp.tap(tester, find.byKey(const Key('nameDialog.save')));
+    expect(find.text('Dresses'), findsOneWidget);
+
+    await TestApp.tap(tester, find.text('Add vendor'));
+    await enter(tester, 'supplierForm.name', 'Merkato Textiles');
+    await TestApp.tap(tester, find.byKey(const Key('supplierForm.save')));
+    expect(find.text('Merkato Textiles'), findsOneWidget);
+    expect(find.text('Red dress'), findsOneWidget, reason: 'what was typed is kept');
+
+    await enter(tester, 'productForm.price', '500');
+    await TestApp.tap(tester, find.byKey(const Key('productForm.save')));
+    final sent = app.api.calls('POST', '/businesses/$bizId/products').single.body!;
+    expect(sent['categoryId'], catalog.categories.last['id']);
+    expect(sent['supplierId'], catalog.suppliers.single['id']);
     await app.dispose(tester);
   });
 

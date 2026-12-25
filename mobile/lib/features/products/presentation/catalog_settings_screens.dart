@@ -20,20 +20,44 @@ import '../application/catalog_providers.dart';
 import '../data/models.dart';
 
 /// Asks for a single name. Returns the trimmed text, or null if cancelled.
-Future<String?> _askName(BuildContext context, {required String title, required String label, String initial = ''}) {
-  final l = AppLocalizations.of(context);
-  final controller = TextEditingController(text: initial);
-  final form = GlobalKey<FormState>();
-  return showDialog<String>(
-    context: context,
-    builder: (ctx) => AlertDialog(
-      title: Text(title),
+Future<String?> _askName(BuildContext context, {required String title, required String label, String initial = ''}) => showDialog<String>(
+  context: context,
+  builder: (_) => _NameDialog(title: title, label: label, initial: initial),
+);
+
+/// Owns its text controller, so the field stays usable while the dialog animates away.
+class _NameDialog extends StatefulWidget {
+  const _NameDialog({required this.title, required this.label, required this.initial});
+
+  final String title;
+  final String label;
+  final String initial;
+
+  @override
+  State<_NameDialog> createState() => _NameDialogState();
+}
+
+class _NameDialogState extends State<_NameDialog> {
+  final _form = GlobalKey<FormState>();
+  late final _name = TextEditingController(text: widget.initial);
+
+  @override
+  void dispose() {
+    _name.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    return AlertDialog(
+      title: Text(widget.title),
       content: Form(
-        key: form,
+        key: _form,
         child: AppTextField(
           fieldKey: const Key('nameDialog.field'),
-          label: label,
-          controller: controller,
+          label: widget.label,
+          controller: _name,
           validator: Validators(l).required,
           maxLength: 80,
           textCapitalization: TextCapitalization.sentences,
@@ -41,17 +65,36 @@ Future<String?> _askName(BuildContext context, {required String title, required 
         ),
       ),
       actions: [
-        TextButton(onPressed: () => Navigator.pop(ctx), child: Text(l.cancel)),
+        TextButton(onPressed: () => Navigator.pop(context), child: Text(l.cancel)),
         TextButton(
           key: const Key('nameDialog.save'),
           onPressed: () {
-            if (form.currentState!.validate()) Navigator.pop(ctx, controller.text.trim());
+            if (_form.currentState!.validate()) Navigator.pop(context, _name.text.trim());
           },
           child: Text(l.save),
         ),
       ],
-    ),
-  ).whenComplete(controller.dispose);
+    );
+  }
+}
+
+/// Asks for a name and creates a category. Returns its id, or null if cancelled or refused
+/// (the reason is shown).
+Future<String?> addCategory(BuildContext context, WidgetRef ref) async {
+  final l = AppLocalizations.of(context);
+  final business = ref.read(activeBusinessProvider);
+  if (business == null) return null;
+  final repo = ref.read(catalogRepositoryProvider);
+  final name = await _askName(context, title: l.addCategory, label: l.categoryNameLabel);
+  if (name == null) return null;
+  final id = const Uuid().v4();
+  try {
+    await repo.createCategory(business.id, id: id, name: name);
+    return id;
+  } on Object catch (e) {
+    if (context.mounted) showSnack(context, errorMessage(l, e));
+    return null;
+  }
 }
 
 /// Product categories: list, add, rename, delete.
@@ -100,7 +143,12 @@ class _CategoriesScreenState extends ConsumerState<CategoriesScreen> {
     return Scaffold(
       appBar: AppBar(title: Text(l.categories)),
       floatingActionButton: canWrite
-          ? FloatingActionButton(key: const Key('categories.add'), tooltip: l.addCategory, onPressed: _busy ? null : add, child: const Icon(Icons.add))
+          ? FloatingActionButton.extended(
+              key: const Key('categories.add'),
+              onPressed: _busy ? null : add,
+              icon: const Icon(Icons.add),
+              label: Text(l.addCategory),
+            )
           : null,
       body: Column(
         children: [
@@ -112,6 +160,7 @@ class _CategoriesScreenState extends ConsumerState<CategoriesScreen> {
               data: (list) => list.isEmpty
                   ? EmptyState(icon: Icons.folder_outlined, title: l.noCategories, body: l.noCategoriesBody)
                   : ListView.separated(
+                      padding: const EdgeInsets.only(bottom: 96),
                       itemCount: list.length,
                       separatorBuilder: (_, _) => const Divider(height: 1),
                       itemBuilder: (_, i) {
@@ -174,11 +223,11 @@ class _SuppliersScreenState extends ConsumerState<SuppliersScreen> {
     final suppliers = ref.watch(suppliersProvider);
     return Scaffold(
       appBar: AppBar(title: Text(l.suppliers)),
-      floatingActionButton: FloatingActionButton(
+      floatingActionButton: FloatingActionButton.extended(
         key: const Key('suppliers.add'),
-        tooltip: l.addSupplier,
         onPressed: () => _open(null),
-        child: const Icon(Icons.add),
+        icon: const Icon(Icons.add),
+        label: Text(l.addSupplier),
       ),
       body: suppliers.when(
         loading: () => const Center(child: CircularProgressIndicator()),
@@ -186,6 +235,7 @@ class _SuppliersScreenState extends ConsumerState<SuppliersScreen> {
         data: (list) => list.isEmpty
             ? EmptyState(icon: Icons.local_shipping_outlined, title: l.noSuppliers, body: l.noSuppliersBody)
             : ListView.separated(
+                padding: const EdgeInsets.only(bottom: 96),
                 itemCount: list.length,
                 separatorBuilder: (_, _) => const Divider(height: 1),
                 itemBuilder: (_, i) {
@@ -205,6 +255,7 @@ class _SuppliersScreenState extends ConsumerState<SuppliersScreen> {
   }
 }
 
+/// Adds or edits a vendor. Pops with the vendor's id once saved.
 class SupplierFormScreen extends ConsumerStatefulWidget {
   const SupplierFormScreen({super.key, this.supplier});
 
@@ -253,7 +304,7 @@ class _SupplierFormScreenState extends ConsumerState<SupplierFormScreen> with As
           fields: {'name': _name.text.trim(), 'phone': _opt(_phone), 'email': _opt(_email), 'address': _opt(_address), 'notes': _opt(_notes)},
         ),
       );
-      if (ok && context.mounted) Navigator.of(context).pop();
+      if (ok && context.mounted) Navigator.of(context).pop(existing?.id ?? _id);
     }
 
     Future<void> remove() async {

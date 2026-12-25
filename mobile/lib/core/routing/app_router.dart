@@ -164,6 +164,8 @@ final routerProvider = Provider<GoRouter>((ref) {
                 builder: (_, _) => const MoreScreen(),
                 routes: [
                   GoRoute(path: 'profile', parentNavigatorKey: _rootKey, builder: (_, _) => const ProfileScreen()),
+                  GoRoute(path: 'categories', builder: (_, _) => const CategoriesScreen()),
+                  GoRoute(path: 'suppliers', builder: (_, _) => const SuppliersScreen()),
                   GoRoute(path: 'payment-methods', parentNavigatorKey: _rootKey, builder: (_, _) => const PaymentMethodsScreen()),
                   GoRoute(path: 'language', parentNavigatorKey: _rootKey, builder: (_, _) => const LanguageScreen()),
                   GoRoute(path: 'change-password', parentNavigatorKey: _rootKey, builder: (_, _) => const ChangePasswordScreen()),

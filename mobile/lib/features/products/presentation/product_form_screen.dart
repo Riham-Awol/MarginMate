@@ -19,6 +19,7 @@ import '../../business/application/business_context.dart';
 import '../application/catalog_providers.dart';
 import '../data/models.dart';
 import '../data/photo_picker.dart';
+import 'catalog_pickers.dart';
 import 'product_widgets.dart';
 import 'variant_fields.dart';
 
@@ -177,8 +178,6 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> with Asyn
     if (business == null) return const SizedBox.shrink();
     final perms = ref.watch(permissionsProvider);
     final showCost = perms.contains('costs.read');
-    final categories = ref.watch(categoriesProvider).value ?? const [];
-    final suppliers = ref.watch(suppliersProvider).value ?? const [];
     final variantsAllowed = ref.watch(entitlementsProvider).value?.has('variants') ?? true;
     final v = Validators(l);
     const gap = SizedBox(height: Space.lg);
@@ -228,23 +227,9 @@ class _ProductFormScreenState extends ConsumerState<ProductFormScreen> with Asyn
                   errorText: fieldErrors['name'],
                 ),
                 gap,
-                _Dropdown(
-                  key: const Key('productForm.category'),
-                  label: l.categoryLabel,
-                  emptyLabel: l.noCategory,
-                  value: _categoryId,
-                  items: {for (final c in categories) c.id: c.name},
-                  onChanged: (id) => setState(() => _categoryId = id),
-                ),
+                CategoryPicker(key: const Key('productForm.category'), value: _categoryId, onChanged: (id) => setState(() => _categoryId = id)),
                 gap,
-                _Dropdown(
-                  key: const Key('productForm.supplier'),
-                  label: l.supplierLabel,
-                  emptyLabel: l.noSupplier,
-                  value: _supplierId,
-                  items: {for (final s in suppliers) s.id: s.name},
-                  onChanged: (id) => setState(() => _supplierId = id),
-                ),
+                SupplierPicker(key: const Key('productForm.supplier'), value: _supplierId, onChanged: (id) => setState(() => _supplierId = id)),
                 gap,
                 if (!_isEdit) ...[
                   SwitchListTile(
@@ -400,43 +385,6 @@ class _PhotoPicker extends StatelessWidget {
               if (fileId != null) TextButton(onPressed: uploading ? null : onRemove, child: Text(l.removePhoto)),
             ],
           ),
-        ),
-      ],
-    );
-  }
-}
-
-/// Labelled dropdown with a "none" choice.
-class _Dropdown extends StatelessWidget {
-  const _Dropdown({super.key, required this.label, required this.emptyLabel, required this.value, required this.items, required this.onChanged});
-
-  final String label;
-  final String emptyLabel;
-  final String? value;
-  final Map<String, String> items;
-  final ValueChanged<String?> onChanged;
-
-  @override
-  Widget build(BuildContext context) {
-    // A value that is no longer in the list (deleted elsewhere) shows as "none".
-    final current = items.containsKey(value) ? value : null;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(label, style: Theme.of(context).textTheme.labelLarge),
-        const SizedBox(height: 6),
-        DropdownButtonFormField<String?>(
-          initialValue: current,
-          isExpanded: true,
-          items: [
-            DropdownMenuItem<String?>(value: null, child: Text(emptyLabel)),
-            for (final e in items.entries)
-              DropdownMenuItem<String?>(
-                value: e.key,
-                child: Text(e.value, overflow: TextOverflow.ellipsis),
-              ),
-          ],
-          onChanged: onChanged,
         ),
       ],
     );
