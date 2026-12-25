@@ -64,9 +64,10 @@ class Fixed implements Comparable<Fixed> {
   }
 
   /// Margin of this price over [cost]: `(price - cost) / price` as a percentage with one decimal,
-  /// e.g. "35.0". Null unless this price is above zero.
+  /// e.g. "35.0". Null unless this price is above zero. Also null for a zero cost: the server stores
+  /// 0 when no cost was entered, and a 100% margin would be misleading.
   String? marginPercentAgainst(Fixed cost) {
-    if (units <= BigInt.zero) return null;
+    if (units <= BigInt.zero || cost.units == BigInt.zero) return null;
     // percent × 10, rounded half away from zero
     final num = (units - cost.units) * BigInt.from(1000);
     final neg = num.isNegative;

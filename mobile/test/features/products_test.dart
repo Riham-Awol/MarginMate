@@ -295,6 +295,36 @@ void main() {
     await app.dispose(tester);
   });
 
+  testWidgets('a product without a cost shows no margin until a cost is known', (tester) async {
+    final (app, catalog) = signedIn();
+    catalog
+      ..add(
+        productJson(
+          id: 'p1',
+          name: 'No cost yet',
+          variants: [variantJson(id: 'v1', productId: 'p1', cost: '0.0000')],
+        ),
+      )
+      ..add(
+        productJson(
+          id: 'p2',
+          name: 'With cost',
+          variants: [variantJson(id: 'v2', productId: 'p2')],
+        ),
+      );
+    await app.pump(tester);
+    await openProducts(tester);
+
+    await TestApp.tap(tester, find.text('No cost yet'));
+    expect(find.byKey(const Key('variant.v1.price')), findsOneWidget);
+    expect(find.byKey(const Key('variant.v1.margin')), findsNothing);
+    await back(tester);
+
+    await TestApp.tap(tester, find.text('With cost'));
+    expect(tester.widget<Text>(find.byKey(const Key('variant.v2.margin'))).data, '40.0%');
+    await app.dispose(tester);
+  });
+
   testWidgets('staff see stock and prices but no costs, no margins and no edit or stock actions', (tester) async {
     final (app, catalog) = signedIn(
       role: 'STAFF',
