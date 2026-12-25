@@ -70,16 +70,15 @@ class _ProductsScreenState extends ConsumerState<ProductsScreen> {
             icon: const Icon(Icons.qr_code_scanner),
             onPressed: () => context.push('/products/scan'),
           ),
-          PopupMenuButton<String>(
-            key: const Key('products.menu'),
-            onSelected: (route) => context.push(route),
-            itemBuilder: (_) => [
-              PopupMenuItem(value: '/products/categories', child: Text(l.categories)),
-              if (canWrite) PopupMenuItem(value: '/products/suppliers', child: Text(l.suppliers)),
-              if (canSeeCosts && perms.contains('inventory.adjust')) PopupMenuItem(value: '/products/purchases', child: Text(l.purchases)),
-              if (canSeeCosts) PopupMenuItem(value: '/products/stock-value', child: Text(l.stockValue)),
-            ],
-          ),
+          if (canSeeCosts)
+            PopupMenuButton<String>(
+              key: const Key('products.menu'),
+              onSelected: (route) => context.push(route),
+              itemBuilder: (_) => [
+                if (perms.contains('inventory.adjust')) PopupMenuItem(value: '/products/purchases', child: Text(l.purchases)),
+                PopupMenuItem(value: '/products/stock-value', child: Text(l.stockValue)),
+              ],
+            ),
         ],
       ),
       floatingActionButton: canWrite
@@ -113,6 +112,32 @@ class _ProductsScreenState extends ConsumerState<ProductsScreen> {
                         },
                       ),
               ),
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(Space.lg, Space.sm, Space.lg, 0),
+            child: Row(
+              children: [
+                Expanded(
+                  child: OutlinedButton.icon(
+                    key: const Key('products.categories'),
+                    onPressed: () => context.push('/products/categories'),
+                    icon: const Icon(Icons.folder_outlined),
+                    label: Text(l.categories, maxLines: 1, overflow: TextOverflow.ellipsis),
+                  ),
+                ),
+                if (canWrite) ...[
+                  const SizedBox(width: Space.sm),
+                  Expanded(
+                    child: OutlinedButton.icon(
+                      key: const Key('products.suppliers'),
+                      onPressed: () => context.push('/products/suppliers'),
+                      icon: const Icon(Icons.local_shipping_outlined),
+                      label: Text(l.suppliers, maxLines: 1, overflow: TextOverflow.ellipsis),
+                    ),
+                  ),
+                ],
+              ],
             ),
           ),
           SizedBox(
