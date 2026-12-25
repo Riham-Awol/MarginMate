@@ -49,7 +49,7 @@ const schema = z
     MIN_SUPPORTED_APP_VERSION: z.string().regex(/^\d+\.\d+\.\d+$/).default('0.1.0'),
     PAYMENTS_SANDBOX_ENABLED: bool(false),
 
-    STORAGE_DRIVER: z.enum(['local']).default('local'),
+    STORAGE_DRIVER: z.enum(['local', 'database']).default('local'),
     STORAGE_LOCAL_DIR: z.string().default('./storage'),
     UPLOAD_MAX_BYTES: int(5 * 1024 * 1024),
   })

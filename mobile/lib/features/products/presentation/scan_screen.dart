@@ -79,6 +79,10 @@ class _ScanScreenState extends ConsumerState<ScanScreen> {
   final _code = TextEditingController();
   final _form = GlobalKey<FormState>();
   bool _busy = false;
+
+  /// Set once a code has been used. The camera can report it again before this screen has closed,
+  /// and leaving twice would also close the screen underneath (losing a half-filled product form).
+  bool _leaving = false;
   String? _notFound;
   String? _error;
 
@@ -89,8 +93,9 @@ class _ScanScreenState extends ConsumerState<ScanScreen> {
   }
 
   Future<void> _handle(String code) async {
-    if (_busy || !mounted) return;
+    if (_busy || _leaving || !mounted) return;
     if (widget.pickOnly) {
+      _leaving = true;
       context.pop(code);
       return;
     }
@@ -108,6 +113,7 @@ class _ScanScreenState extends ConsumerState<ScanScreen> {
       if (found == null) {
         setState(() => _notFound = code);
       } else {
+        _leaving = true;
         context.pushReplacement('/products/${found.$1.id}');
       }
     } on Object catch (e) {

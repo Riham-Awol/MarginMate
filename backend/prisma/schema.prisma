@@ -1203,3 +1203,12 @@ model FileAttachment {
   @@index([businessId, purpose])
   @@map("file_attachments")
 }
+
+/// File contents when STORAGE_DRIVER=database. `storageKey` matches FileAttachment.storageKey.
+model StoredFile {
+  storageKey String   @id @map("storage_key") @db.VarChar(255)
+  data       Bytes
+  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  @@map("stored_files")
+}

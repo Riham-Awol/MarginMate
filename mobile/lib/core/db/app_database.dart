@@ -107,9 +107,16 @@ class OutboxOperations extends Table {
   DateTimeColumn get createdAt => dateTime()();
 }
 
+/// A file on phones. In the browser: SQLite as WebAssembly, saved in the browser's own storage.
+/// `web/sqlite3.wasm` and `web/drift_worker.js` come from the sqlite3 and drift releases in pubspec.lock.
+QueryExecutor _open() => driftDatabase(
+      name: 'marginmate',
+      web: DriftWebOptions(sqlite3Wasm: Uri.parse('sqlite3.wasm'), driftWorker: Uri.parse('drift_worker.js')),
+    );
+
 @DriftDatabase(tables: [KeyValues, Businesses, PaymentMethods, OutboxOperations, CachedProducts, CachedCategories, CachedSuppliers])
 class AppDatabase extends _$AppDatabase {
-  AppDatabase([QueryExecutor? executor]) : super(executor ?? driftDatabase(name: 'marginmate'));
+  AppDatabase([QueryExecutor? executor]) : super(executor ?? _open());
 
   @override
   int get schemaVersion => 2;
